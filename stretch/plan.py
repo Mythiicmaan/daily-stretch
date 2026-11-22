@@ -16,6 +16,7 @@ from .content import Content, Section
 @dataclass(frozen=True)
 class Step:
     exercise_id: str
+    item: int = 0  # index of the routine item this step came from
     slot_id: str | None = None
     side: int = 0  # 0 = both/none, 1 = first side, 2 = second side
     set_no: int = 1
@@ -33,39 +34,56 @@ class Step:
         return cls(**{k: d[k] for k in cls.__dataclass_fields__ if k in d})
 
 
+def exercise_for_item(content: Content, section: Section, item_index: int, levels: dict) -> str:
+    item = section.items[item_index]
+    if item.slot:
+        slot = content.slots[item.slot]
+        ex_id = levels.get(slot.id) or slot.start
+        return ex_id if ex_id in slot.ladder else slot.start
+    return item.exercise
+
+
+def expand_item(
+    content: Content, section: Section, item_index: int, exercise_id: str, round_no: int
+) -> list[Step]:
+    """The steps for one item in one round, using ``exercise_id``."""
+    item = section.items[item_index]
+    ex = content.exercises[exercise_id]
+    last_round = 1 if item.once else section.rounds
+    sides = (1, 2) if ex.sides == "each" else (0,)
+    out = []
+    for set_no in range(1, ex.sets + 1):
+        for side in sides:
+            final_screen = set_no == ex.sets and side == sides[-1]
+            out.append(
+                Step(
+                    exercise_id=exercise_id,
+                    item=item_index,
+                    slot_id=item.slot,
+                    side=side,
+                    set_no=set_no,
+                    sets=ex.sets,
+                    round_no=round_no,
+                    rounds=section.rounds,
+                    optional=item.optional,
+                    rate=bool(item.slot)
+                    and ex.is_rated
+                    and round_no == last_round
+                    and final_screen,
+                )
+            )
+    return out
+
+
 def build_steps(content: Content, section: Section, levels: dict[str, str]) -> list[Step]:
     """``levels`` maps slot id -> the user's current exercise id for that slot."""
     steps: list[Step] = []
     for round_no in range(1, section.rounds + 1):
-        last_round = round_no == section.rounds
-        for item in section.items:
+        for idx, item in enumerate(section.items):
             if item.once and round_no > 1:
                 continue
-            if item.slot:
-                slot = content.slots[item.slot]
-                ex_id = levels.get(slot.id) or slot.start
-                if ex_id not in slot.ladder:
-                    ex_id = slot.start
-            else:
-                ex_id = item.exercise
-            ex = content.exercises[ex_id]
-            sides = (1, 2) if ex.sides == "each" else (0,)
-            for set_no in range(1, ex.sets + 1):
-                for side in sides:
-                    final_screen = set_no == ex.sets and side == sides[-1]
-                    steps.append(
-                        Step(
-                            exercise_id=ex_id,
-                            slot_id=item.slot,
-                            side=side,
-                            set_no=set_no,
-                            sets=ex.sets,
-                            round_no=round_no,
-                            rounds=section.rounds,
-                            optional=item.optional,
-                            rate=bool(item.slot) and ex.is_rated and last_round and final_screen,
-                        )
-                    )
+            ex_id = exercise_for_item(content, section, idx, levels)
+            steps.extend(expand_item(content, section, idx, ex_id, round_no))
     return steps
 
 
