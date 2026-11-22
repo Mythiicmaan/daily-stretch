@@ -93,7 +93,7 @@ sections:
   - id: D
     group: D
     name: Desk snack
-    blurb: A 2–3 minute break from sitting. Optional, any time.
+    blurb: A short break from sitting. Optional, any time.
     schedule: anytime
     counts_for_streak: false
     items:

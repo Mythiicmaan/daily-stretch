@@ -1,0 +1,26 @@
+{% macro frames(ex, cls='') %}
+<div class="frames {{ cls }}{% if ex.image|length > 1 %} anim{% endif %}">
+  {% for img in ex.image %}
+  <img src="/static/{{ img }}" width="320" height="240" decoding="async"
+       class="frame{% if loop.first %} on{% endif %}"
+       alt="{{ ex.name }}{% if ex.image|length > 1 %}: {{ 'starting position' if loop.first else 'end position' }}{% endif %}">
+  {% endfor %}
+  {% if ex.image|length > 1 %}
+  <button type="button" class="frames-toggle" aria-label="Pause the animation" aria-pressed="false">❚❚</button>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro sources(items) %}
+<p class="sources">
+  {% if items %}Based on:
+    {% for key, label in items %}<a href="/guide#{{ key }}">{{ label }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+  {% else %}General recommendation (see the <a href="/guide">guide</a>).{% endif %}
+</p>
+{% endmacro %}
+
+{% macro status_chip(status) %}
+{% if status.state == 'done' %}<span class="chip done">✓ Done</span>
+{% elif status.state == 'in_progress' %}<span class="chip prog">{{ status.done_steps }}/{{ status.total_steps }}</span>
+{% else %}<span class="chip">Not started</span>{% endif %}
+{% endmacro %}

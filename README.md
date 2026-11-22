@@ -23,7 +23,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python -m pip install -e ".[dev]"
 .\.venv\Scripts\pre-commit install
 .\.venv\Scripts\python scripts\make_sample_data.py      # fake user "Alex" in .\data\sample
-$env:STRETCH_DATA_DIR = "$PWD\data\sample"; .\.venv\Scripts\python -m stretch
+.\.venv\Scripts\python scripts\run_dev.py               # serves the sample data
 ```
 
 Then open <http://localhost:8767>.

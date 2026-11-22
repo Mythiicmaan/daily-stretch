@@ -38,6 +38,12 @@ If licensed photos are ever added, they go in `static/exercises/` with their SHA
 [`scripts/image_allowlist.txt`](scripts/image_allowlist.txt), and each one gets a row here with its
 source, author, license, and link. The pre-commit privacy check blocks any image not on that list.
 
+## Software
+
+- **htmx 2.0.4** (`static/vendor/htmx.min.js`), Zero-Clause BSD license, <https://htmx.org>.
+- App icons are drawn at runtime by [`stretch/icons.py`](stretch/icons.py) (original, CC0).
+- Python dependencies are listed in [`pyproject.toml`](pyproject.toml) and keep their own licenses.
+
 ## Research sources
 
 The guide's references are listed with DOIs in [docs/GUIDE.md](docs/GUIDE.md#sources).

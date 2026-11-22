@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Calendar · Daily Stretch{% endblock %}
+{% block main %}
+<header class="top">
+  <div><p class="eyebrow">Streak {{ streak.current }} · best {{ streak.best }}</p><h1>Calendar</h1></div>
+</header>
+<div class="month-nav">
+  <a class="btn small" href="/calendar?month={{ prev }}" aria-label="Previous month">‹</a>
+  <h2>{{ title }}</h2>
+  {% if next %}<a class="btn small" href="/calendar?month={{ next }}" aria-label="Next month">›</a>{% else %}<span class="btn small disabled" aria-hidden="true">›</span>{% endif %}
+</div>
+<table class="cal">
+  <thead><tr>{% for d in ['M','T','W','T','F','S','S'] %}<th scope="col">{{ d }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for week in grid %}
+    <tr>
+    {% for c in week %}
+      <td class="day {{ c.status }}{{ ' out' if not c.in_month }}{{ ' today' if c.is_today }}">
+        <span class="num">{{ c.day.day }}</span>
+        {% if c.strength_day %}<span class="sday{{ ' done' if c.strength_done }}" title="Strength day{{ ' (done)' if c.strength_done }}">S</span>{% endif %}
+        <span class="sr">{{ {'full': 'all of A done', 'partial': 'some sections done', 'none': 'nothing logged', 'future': ''}[c.status] }}</span>
+      </td>
+    {% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<ul class="legend">
+  <li><span class="sw full"></span> Full day (all of A): {{ full_days }}</li>
+  <li><span class="sw partial"></span> Partial day: {{ partial_days }}</li>
+  <li><span class="sday">S</span> Strength day <span class="sday done">S</span> done</li>
+</ul>
+{% endblock %}

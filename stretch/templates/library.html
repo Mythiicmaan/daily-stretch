@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Library · Daily Stretch{% endblock %}
+{% block main %}
+<header class="top"><div><p class="eyebrow">{{ content.exercises|length }} movements</p><h1>Library</h1></div></header>
+
+<form class="filters" method="get" action="/library">
+  <label>Muscle group
+    <select name="group">
+      <option value="">All</option>
+      {% for gid, label in content.muscle_groups.items() %}<option value="{{ gid }}" {{ 'selected' if gid == group }}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Equipment
+    <select name="equipment">
+      <option value="">Any</option>
+      {% for eid, label in content.equipment.items() %}<option value="{{ eid }}" {{ 'selected' if eid == equipment }}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Kind
+    <select name="kind">
+      <option value="">All</option>
+      {% for k in kinds %}<option value="{{ k }}" {{ 'selected' if k == kind }}>{{ k|replace('-', ' ')|capitalize }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="btn small primary">Show</button>
+  {% if filtered %}<a class="btn small" href="/library">Clear</a>{% endif %}
+</form>
+
+{% macro tile(ex) %}
+<li><a class="tile" href="/exercise/{{ ex.id }}">
+  <img src="/static/{{ ex.image[-1] }}" width="320" height="240" alt="" loading="lazy" decoding="async">
+  <span class="tile-name">{{ ex.name }}</span>
+  <span class="tile-meta">{{ render_lengths(ex.dose, units) }}</span>
+</a></li>
+{% endmacro %}
+
+{% if filtered %}
+  <p class="muted">{{ items|length }} found.</p>
+  <ul class="tiles">{% for ex in items %}{{ tile(ex) }}{% endfor %}</ul>
+{% else %}
+  <p class="muted">Every muscle group, with at least one stretch each. Tap a group to jump to it.</p>
+  <nav class="group-index">
+    {% for gid, label, exs in by_group %}<a href="#g-{{ gid }}">{{ label }} <small>{{ exs|length }}</small></a>{% endfor %}
+  </nav>
+  {% for gid, label, exs in by_group %}
+  <section class="group" id="g-{{ gid }}">
+    <h2>{{ label }}</h2>
+    <ul class="tiles">{% for ex in exs %}{{ tile(ex) }}{% endfor %}</ul>
+  </section>
+  {% endfor %}
+{% endif %}
+{% endblock %}

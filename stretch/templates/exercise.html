@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import frames, sources as source_list %}
+{% block title %}{{ ex.name }} · Daily Stretch{% endblock %}
+{% block main %}
+<p class="crumbs"><a href="/library">‹ Library</a></p>
+{{ frames(ex, 'big') }}
+<h1 class="ex-name">{{ ex.name }}</h1>
+<p class="dose">{{ dose }}</p>
+<p class="tags">
+  <span class="tag">{{ ex.kind|replace('-', ' ')|capitalize }}</span>
+  {% for g in groups %}<span class="tag">{{ g }}</span>{% endfor %}
+  {% for e in equipment %}<span class="tag opt">{{ e }}</span>{% endfor %}
+</p>
+<a class="btn primary big block" href="/play/single:{{ ex.id }}">Do this one now</a>
+
+<h2>How to</h2>
+<ol class="how">{% for s in steps %}<li>{{ s }}</li>{% endfor %}</ol>
+<p class="feel"><strong>Feel it:</strong> {{ cues|join(' ') }}</p>
+<details class="mistakes" open>
+  <summary>Common mistakes</summary>
+  <ul>{% for m in mistakes %}<li>{{ m }}</li>{% endfor %}</ul>
+</details>
+{% if note %}<p class="note">{{ note }}</p>{% endif %}
+{{ source_list(sources) }}
+
+{% if slot %}
+<section class="card ladder">
+  <h2>{{ slot.name }} ladder</h2>
+  <ol>
+    {% for rung in ladder %}
+    <li class="{{ 'here' if rung.id == ex.id }}"><a href="/exercise/{{ rung.id }}">{{ rung.name }}</a></li>
+    {% endfor %}
+  </ol>
+  {% if is_level %}
+  <p class="muted">This is your current level.</p>
+  {% else %}
+  <form method="post" action="/exercise/{{ ex.id }}/level"><button class="btn small">Make this my level</button></form>
+  {% endif %}
+</section>
+{% elif ex.easier or ex.harder %}
+<p class="muted">
+  {% if ex.easier %}Easier: <a href="/exercise/{{ ex.easier }}">{{ content.exercises[ex.easier].name }}</a>{% endif %}
+  {% if ex.easier and ex.harder %} · {% endif %}
+  {% if ex.harder %}Harder: <a href="/exercise/{{ ex.harder }}">{{ content.exercises[ex.harder].name }}</a>{% endif %}
+</p>
+{% endif %}
+{% endblock %}

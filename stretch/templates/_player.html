@@ -1,0 +1,99 @@
+{% from "_macros.html" import frames, sources %}
+<div id="player" class="player" data-wakelock>
+{% if view %}
+  {% set ex = view.ex %}
+  <header class="player-top">
+    <a href="/" class="exit" aria-label="Leave (progress is saved)">✕</a>
+    <div class="player-title">
+      <span>{{ section.id if not single else 'Exercise' }} · {{ section.name }}</span>
+      <progress max="{{ view.total }}" value="{{ view.index }}">{{ view.index }} of {{ view.total }}</progress>
+    </div>
+    <span class="count">{{ view.index + 1 }}/{{ view.total }}</span>
+  </header>
+
+  {{ frames(ex, 'big') }}
+
+  <div class="player-body">
+    {% if view.tags %}<p class="tags">{% for t in view.tags %}<span class="tag{{ ' opt' if t == 'Optional' }}">{{ t }}</span>{% endfor %}</p>{% endif %}
+    <h1 class="ex-name">{{ ex.name }}</h1>
+    <p class="dose">{{ view.dose }}</p>
+    {% if view.step.side == 2 %}<p class="switch">Now the other side.</p>{% endif %}
+
+    {% if ex.hold_seconds %}
+    <div class="timer" data-seconds="{{ ex.hold_seconds }}">
+      <button type="button" class="btn timer-btn">Start {{ ex.hold_seconds }} s timer <small>(optional)</small></button>
+      <p class="timer-face" hidden><span class="timer-left">{{ ex.hold_seconds }}</span><small> s</small></p>
+    </div>
+    {% endif %}
+
+    <ol class="how">{% for s in view.steps %}<li>{{ s }}</li>{% endfor %}</ol>
+    <p class="feel"><strong>Feel it:</strong> {{ view.cues|join(' ') }}</p>
+    <details class="mistakes">
+      <summary>Common mistakes</summary>
+      <ul>{% for m in view.mistakes %}<li>{{ m }}</li>{% endfor %}</ul>
+    </details>
+    {% if view.note %}<p class="note">{{ view.note }}</p>{% endif %}
+    {{ sources(view.sources) }}
+
+    {% if view.step.rate %}
+    <div class="rate" role="group" aria-label="How was it?">
+      <p>How was that? <small>(optional, helps suggest when to progress)</small></p>
+      <div class="rate-buttons">
+        {% for key, label in [('too_easy','Too easy'), ('good','Good'), ('too_hard','Too hard')] %}
+        <form method="post" action="/session/{{ log.id }}/rate" hx-post="/session/{{ log.id }}/rate" hx-target="#player" hx-swap="outerHTML">
+          <input type="hidden" name="rating" value="{{ key }}">
+          <button class="btn rate-{{ key }}">{{ label }}</button>
+        </form>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="actions">
+    <div class="actions-row">
+      <form method="post" action="/session/{{ log.id }}/back" hx-post="/session/{{ log.id }}/back" hx-target="#player" hx-swap="outerHTML">
+        <button class="btn ghost" {{ 'disabled' if view.index == 0 }}>‹ Back</button>
+      </form>
+      {% if view.easier %}
+      <form method="post" action="/session/{{ log.id }}/swap" hx-post="/session/{{ log.id }}/swap" hx-target="#player" hx-swap="outerHTML">
+        <input type="hidden" name="direction" value="easier">
+        <button class="btn ghost" title="Swap to {{ view.easier.name }}">Easier</button>
+      </form>
+      {% endif %}
+      {% if view.harder %}
+      <form method="post" action="/session/{{ log.id }}/swap" hx-post="/session/{{ log.id }}/swap" hx-target="#player" hx-swap="outerHTML">
+        <input type="hidden" name="direction" value="harder">
+        <button class="btn ghost" title="Swap to {{ view.harder.name }}">Harder</button>
+      </form>
+      {% endif %}
+      <form method="post" action="/session/{{ log.id }}/skip" hx-post="/session/{{ log.id }}/skip" hx-target="#player" hx-swap="outerHTML">
+        <button class="btn ghost">Skip</button>
+      </form>
+    </div>
+    <form method="post" action="/session/{{ log.id }}/next" hx-post="/session/{{ log.id }}/next" hx-target="#player" hx-swap="outerHTML">
+      <button class="btn primary big block next">{{ view.next_label }} ›</button>
+    </form>
+  </div>
+{% else %}
+  <div class="finished">
+    <p class="big-check" aria-hidden="true">✓</p>
+    <h1>{{ section.name }} done</h1>
+    {% if not single %}
+    <p class="muted">{{ done_count }} of {{ log.steps|length }} steps done.</p>
+    {% if section.counts_for_streak and a_done %}
+    <p class="streak-line">All of section A is done today. Streak: <strong>{{ streak.current }}</strong> {{ 'day' if streak.current == 1 else 'days' }}.</p>
+    {% endif %}
+    {% endif %}
+    <div class="stack">
+      {% if next_id and not single %}
+      <a class="btn primary big block" href="/play/{{ next_id }}">Next: {{ next_id }} · {{ content.sections[next_id].name }}</a>
+      {% endif %}
+      {% if single %}
+      <a class="btn primary big block" href="/exercise/{{ log.steps[0].exercise_id }}">Back to the exercise</a>
+      {% endif %}
+      <a class="btn big block" href="/">Back to Today</a>
+    </div>
+  </div>
+{% endif %}
+</div>

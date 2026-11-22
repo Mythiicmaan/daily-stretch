@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Settings · Daily Stretch{% endblock %}
+{% block main %}
+<header class="top"><div><h1>Settings</h1></div></header>
+{% if saved %}<p class="flash ok" role="status">Saved.</p>{% endif %}
+{% if error == 'pin-current' %}<p class="flash err" role="alert">The current PIN didn't match.</p>{% endif %}
+{% if error == 'pin-new' %}<p class="flash err" role="alert">A new PIN must be 4–8 digits, typed the same twice.</p>{% endif %}
+
+<form method="post" action="/settings" class="settings">
+  <section class="card">
+    <h2>Strength days</h2>
+    <p class="muted">Section C shows up on these days. Two or three days a week with a rest day between works well.</p>
+    <div class="days">
+      {% for d in weekdays %}
+      <label class="day-pick"><input type="checkbox" name="strength_days" value="{{ d }}" {{ 'checked' if d in prefs.strength_days }}><span>{{ day_names[d] }}</span></label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Your levels</h2>
+    <p class="muted">The rung each strength and squat ladder starts you on. "Too easy" and "Too hard" taps suggest changes too.</p>
+    {% for slot_id, slot in content.slots.items() %}
+    <label class="field">{{ slot.name }}
+      <select name="level_{{ slot_id }}">
+        {% for ex_id in slot.ladder %}<option value="{{ ex_id }}" {{ 'selected' if levels[slot_id] == ex_id }}>{{ content.exercises[ex_id].name }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>Reminders</h2>
+    <p class="muted">Reminders are skipped for sections you've already done that day.
+      {% if not push_ready and not email_ready %}<strong>Delivery isn't set up yet</strong>, so these times are saved but nothing is sent.{% endif %}</p>
+    {% for i in range(6) %}{% set r = prefs.reminders[i] if i < prefs.reminders|length else None %}
+    <fieldset class="reminder">
+      <legend>Reminder {{ i + 1 }}</legend>
+      <label class="field inline">Time <input type="time" name="r{{ i }}_time" value="{{ r.time if r else '' }}"></label>
+      <label class="field">Message <input type="text" name="r{{ i }}_message" maxlength="120" value="{{ r.message if r else '' }}" placeholder="e.g. Afternoon reset"></label>
+      <div class="days">
+        {% for s in reminder_sections %}
+        <label class="day-pick"><input type="checkbox" name="r{{ i }}_sections" value="{{ s.id }}" {{ 'checked' if r and s.id in r.sections }}><span>{{ s.id }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endfor %}
+    <p class="muted">Leave a time blank to remove that reminder.</p>
+  </section>
+
+  <section class="card">
+    <h2>Notifications</h2>
+    <div class="radios">
+      {% for m in notify_methods %}
+      <label><input type="radio" name="notify_method" value="{{ m }}" {{ 'checked' if prefs.notify_method == m }}> {{ {'push': 'Phone notification', 'email': 'Email', 'both': 'Both', 'off': 'Off'}[m] }}</label>
+      {% endfor %}
+    </div>
+    <p class="muted">Phone notifications: {{ 'ready' if push_ready else 'not set up yet' }} · Email: {{ 'ready' if email_ready else 'not set up yet' }}</p>
+  </section>
+
+  <section class="card">
+    <h2>Units</h2>
+    <div class="radios">
+      {% for u in units_options %}<label><input type="radio" name="units" value="{{ u }}" {{ 'checked' if prefs.units == u }}> {{ 'Centimetres' if u == 'metric' else 'Inches' }}</label>{% endfor %}
+    </div>
+  </section>
+
+  <button class="btn primary big block">Save settings</button>
+</form>
+
+<section class="card">
+  <h2>PIN</h2>
+  {% if prefs.pin_hash %}
+  <p class="muted">A PIN is set. You'll be asked for it on new devices.</p>
+  {% else %}
+  <p class="muted">No PIN yet. The app is only reachable on this PC and your private network, but a PIN adds a lock in case someone else picks up your phone.</p>
+  {% endif %}
+  <form method="post" action="/settings/pin" class="pin-form">
+    {% if prefs.pin_hash %}<label class="field">Current PIN <input type="password" name="current" inputmode="numeric" autocomplete="current-password" maxlength="8"></label>{% endif %}
+    <label class="field">New PIN (4–8 digits) <input type="password" name="new" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="[0-9]{4,8}"></label>
+    <label class="field">Repeat new PIN <input type="password" name="confirm" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="[0-9]{4,8}"></label>
+    <div class="row">
+      <button class="btn small primary">{{ 'Change PIN' if prefs.pin_hash else 'Set PIN' }}</button>
+      {% if prefs.pin_hash %}<button class="btn small" name="remove" value="1" formnovalidate>Remove PIN</button>{% endif %}
+    </div>
+  </form>
+  {% if prefs.pin_hash %}<form method="post" action="/logout"><button class="btn small ghost">Sign out on this device</button></form>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Backups</h2>
+  {% if not backup.configured %}
+  <p class="muted">Not set up yet (the nightly backup is added when the app is installed as a service).</p>
+  {% elif backup.last %}
+  <p class="muted">Last backup {{ backup.last.strftime('%Y-%m-%d %H:%M') }} · {{ backup.count }} files in the backup folder.</p>
+  {% else %}
+  <p class="muted">The backup folder is set, but no backups have been made yet.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>About</h2>
+  <p class="muted">Daily Stretch {{ version }} · <a href="/guide">The guide and its sources</a></p>
+</section>
+{% endblock %}
