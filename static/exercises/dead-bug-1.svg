@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" role="img">
+  <rect width="320" height="240" rx="14" fill="#f5f7fa"/>
+  <line x1="-222.9" y1="209.5" x2="577.1" y2="209.5" stroke="#aab1bb" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="177.5" y1="182.5" x2="178.6" y2="151.0" stroke="#f5f7fa" stroke-width="17.2" stroke-linecap="round"/>
+  <line x1="178.6" y1="151.0" x2="221.6" y2="152.5" stroke="#f5f7fa" stroke-width="13.7" stroke-linecap="round"/>
+  <line x1="221.5" y1="156.5" x2="222.1" y2="137.5" stroke="#f5f7fa" stroke-width="9.7" stroke-linecap="round"/>
+  <line x1="177.1" y1="196.0" x2="178.6" y2="151.0" stroke="#9fb6d6" stroke-width="14.0" stroke-linecap="round"/>
+  <line x1="178.6" y1="151.0" x2="221.6" y2="152.5" stroke="#9fb6d6" stroke-width="10.5" stroke-linecap="round"/>
+  <line x1="221.5" y1="156.5" x2="222.1" y2="137.5" stroke="#9fb6d6" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="122.7" y1="186.4" x2="122.0" y2="164.0" stroke="#f5f7fa" stroke-width="13.2" stroke-linecap="round"/>
+  <line x1="122.0" y1="164.0" x2="121.0" y2="137.0" stroke="#f5f7fa" stroke-width="11.7" stroke-linecap="round"/>
+  <line x1="121.0" y1="137.0" x2="120.7" y2="127.0" stroke="#f5f7fa" stroke-width="9.7" stroke-linecap="round"/>
+  <line x1="123.1" y1="196.0" x2="122.0" y2="164.0" stroke="#9fb6d6" stroke-width="10.0" stroke-linecap="round"/>
+  <line x1="122.0" y1="164.0" x2="121.0" y2="137.0" stroke="#9fb6d6" stroke-width="8.5" stroke-linecap="round"/>
+  <line x1="121.0" y1="137.0" x2="120.7" y2="127.0" stroke="#9fb6d6" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M 177.1,196.0 L 172.6,196.0 L 168.1,196.0 L 163.6,196.0 L 159.1,196.0 L 154.6,196.0 L 150.1,196.0 L 145.6,196.0 L 141.1,196.0 L 136.6,196.0 L 132.1,196.0 L 127.6,196.0 L 123.1,196.0" fill="none" stroke="#f5f7fa" stroke-width="28.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 177.1,196.0 L 172.6,196.0 L 168.1,196.0 L 163.6,196.0 L 159.1,196.0 L 154.6,196.0 L 150.1,196.0 L 145.6,196.0 L 141.1,196.0 L 136.6,196.0 L 132.1,196.0 L 127.6,196.0 L 123.1,196.0" fill="none" stroke="#33507a" stroke-width="25.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="123.1" y1="196.0" x2="114.1" y2="196.0" stroke="#33507a" stroke-width="8.0" stroke-linecap="round"/>
+  <circle cx="103.1" cy="196.0" r="12.6" fill="#f5f7fa"/>
+  <circle cx="103.1" cy="196.0" r="11.0" fill="#33507a"/>
+  <polygon points="97.8,187.5 103.1,181.8 108.4,187.5" fill="#33507a"/>
+  <path d="M 169.0,190.4 L 166.5,190.4 L 164.0,190.4 L 161.5,190.4 L 159.1,190.4 L 156.6,190.4 L 154.1,190.4 L 151.6,190.4 L 149.2,190.4 L 146.7,190.4 L 144.2,190.4 L 141.7,190.4 L 139.3,190.4" fill="none" stroke="#e8643c" stroke-width="13.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="177.1" y1="182.5" x2="177.1" y2="151.0" stroke="#f5f7fa" stroke-width="17.2" stroke-linecap="round"/>
+  <line x1="177.1" y1="151.0" x2="220.1" y2="151.0" stroke="#f5f7fa" stroke-width="13.7" stroke-linecap="round"/>
+  <line x1="220.1" y1="155.0" x2="220.1" y2="136.0" stroke="#f5f7fa" stroke-width="9.7" stroke-linecap="round"/>
+  <line x1="177.1" y1="196.0" x2="177.1" y2="151.0" stroke="#33507a" stroke-width="14.0" stroke-linecap="round"/>
+  <line x1="177.1" y1="151.0" x2="220.1" y2="151.0" stroke="#33507a" stroke-width="10.5" stroke-linecap="round"/>
+  <line x1="220.1" y1="155.0" x2="220.1" y2="136.0" stroke="#33507a" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="123.1" y1="186.4" x2="123.1" y2="164.0" stroke="#f5f7fa" stroke-width="13.2" stroke-linecap="round"/>
+  <line x1="123.1" y1="164.0" x2="123.1" y2="137.0" stroke="#f5f7fa" stroke-width="11.7" stroke-linecap="round"/>
+  <line x1="123.1" y1="137.0" x2="123.1" y2="127.0" stroke="#f5f7fa" stroke-width="9.7" stroke-linecap="round"/>
+  <line x1="123.1" y1="196.0" x2="123.1" y2="164.0" stroke="#33507a" stroke-width="10.0" stroke-linecap="round"/>
+  <line x1="123.1" y1="164.0" x2="123.1" y2="137.0" stroke="#33507a" stroke-width="8.5" stroke-linecap="round"/>
+  <line x1="123.1" y1="137.0" x2="123.1" y2="127.0" stroke="#33507a" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M 115.1,125.0 Q 106.0,153.9 82.2,161.4" fill="none" stroke="#169c8a" stroke-width="3.6" stroke-linecap="round"/>
+  <polygon points="77.1,163.0 83.6,156.8 86.0,164.3" fill="#169c8a"/>
+  <path d="M 229.6,156.5 Q 240.6,179.3 260.3,181.8" fill="none" stroke="#169c8a" stroke-width="3.6" stroke-linecap="round"/>
+  <polygon points="265.6,182.5 257.1,185.4 258.1,177.6" fill="#169c8a"/>
+</svg>

@@ -319,7 +319,7 @@ exercises:
     mistakes:
       - Letting the opposite shoulder lift.
       - Forcing your knees to the floor or twisting quickly.
-    image: [exercises/supine-twist-1.svg, exercises/supine-twist-2.svg]
+    image: [exercises/supine-twist-1.svg]
     image_credit: Original SVG illustration (CC0 1.0)
     sources: []
 
@@ -659,28 +659,6 @@ exercises:
     image_credit: Original SVG illustration (CC0 1.0)
     sources: []
 
-  - id: thread-the-needle
-    name: Thread the needle
-    kind: stretch
-    muscle_groups: [upper_back, shoulders_rear]
-    equipment: [none]
-    dose: Hold 20–30 s each side
-    hold_seconds: 20
-    sides: each
-    steps:
-      - Start on hands and knees.
-      - Slide one arm, palm up, under your body toward the opposite side.
-      - Lower that shoulder and the side of your head toward the floor.
-      - Keep your hips over your knees.
-    cues:
-      - The back of the shoulder and between the shoulder blades.
-    mistakes:
-      - Sitting your hips back or to the side.
-      - Putting weight on your neck.
-    image: [exercises/thread-the-needle-1.svg, exercises/thread-the-needle-2.svg]
-    image_credit: Original SVG illustration (CC0 1.0)
-    sources: []
-
   # ------------------------------------------------------------------ mobility & warm-ups
   - id: march-warm-up
     name: "Warm-up: march in place"
@@ -761,28 +739,6 @@ exercises:
       - Bending at the lower back instead of the upper back.
       - Pulling on your neck with your hands.
     image: [exercises/seated-thoracic-extension-1.svg, exercises/seated-thoracic-extension-2.svg]
-    image_credit: Original SVG illustration (CC0 1.0)
-    sources: []
-
-  - id: open-book
-    name: Open book rotation
-    kind: mobility
-    muscle_groups: [upper_back, chest]
-    equipment: [none]
-    dose: 8 slow reps each side
-    est_seconds: 45
-    sides: each
-    steps:
-      - Lie on one side with hips and knees bent to about 90°, arms straight out in front, palms together.
-      - Keeping your knees together and down, lift the top arm up and over to the other side.
-      - Follow your hand with your eyes and let your chest open toward the ceiling; pause 2–3 s.
-      - Return and repeat.
-    cues:
-      - Rotation through the upper back and a stretch across the chest.
-    mistakes:
-      - Letting your knees lift or slide apart.
-      - Forcing the arm to the floor.
-    image: [exercises/open-book-1.svg, exercises/open-book-2.svg]
     image_credit: Original SVG illustration (CC0 1.0)
     sources: []
 
