@@ -145,7 +145,8 @@ progression:
 defaults:
   strength_days: [mon, wed, fri]
   units: metric
+  # Generic starting times; change them in Settings.
   reminders:
-    - {time: "09:30", sections: [A1], message: "Start your day: section A1"}
-    - {time: "12:30", sections: [A2, B], message: "Lunch break: A2 + squat practice"}
-    - {time: "15:30", sections: [A3, C], message: "Afternoon reset: A3"}
+    - {time: "09:00", sections: [A1], message: "Start your day: section A1"}
+    - {time: "12:00", sections: [A2, B], message: "Midday: A2 + squat practice"}
+    - {time: "15:00", sections: [A3, C], message: "Afternoon reset: A3"}
