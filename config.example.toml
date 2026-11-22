@@ -1,0 +1,33 @@
+# Daily Stretch configuration.
+#
+# The app copies this file to %STRETCH_DATA_DIR%\config.toml (default C:\StretchData) on first
+# run and fills in a random session secret. Secrets live ONLY in that copy, never in the repo.
+
+[server]
+# Bound to loopback only. Phones reach it through `tailscale serve` (HTTPS), never directly.
+host = "127.0.0.1"
+port = 8767
+
+[app]
+# Blank = this computer's local time zone. Otherwise an IANA name such as "America/Chicago".
+timezone = ""
+# Random secret for signing the login cookie. Generated on first run; changing it signs everyone out.
+session_secret = ""
+
+[push]
+# Web Push (VAPID) keys. Generated in phase 4 by `python -m stretch.push --generate-keys`.
+vapid_public_key = ""
+vapid_private_key = ""
+vapid_subject = "mailto:owner@example.com"
+
+[email]
+# Fallback reminders over SMTP. Use an app-specific password, never your account password.
+smtp_host = "smtp.gmail.com"
+smtp_port = 587
+username = ""
+app_password = ""
+to = ""
+
+[backup]
+# Folder that the nightly backup task writes to (shown on the Settings page). Blank = not set up.
+dir = ""

@@ -1,0 +1,4 @@
+# Licensed exercise images allowed past the private-data check.
+# Format: <sha256>  <repo-relative path>   (two spaces between)
+# Every entry must also be credited in CREDITS.md. Regenerate with:
+#   python scripts/build_images.py --allowlist
