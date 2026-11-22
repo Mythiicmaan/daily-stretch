@@ -32,7 +32,14 @@ jobs:
         run: python scripts/check_private_data.py --all
       - name: Tests
         run: python -m pytest
-      - name: gitleaks
-        uses: gitleaks/gitleaks-action@v2
+      - name: gitleaks (full history)
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: "8.30.0"
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$tarball" "$base/$tarball"
+          curl -sSfL -o checksums.txt "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          sha256sum --check --ignore-missing checksums.txt
+          tar -xzf "$tarball" gitleaks
+          ./gitleaks git --no-banner --redact --verbose .
