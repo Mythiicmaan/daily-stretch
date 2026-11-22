@@ -19,17 +19,18 @@ list at the end. Statements that are sensible practice but not directly tested a
 
 | Section | When | About | What |
 |---|---|---|---|
-| **A1 Lower body** | Every day | 5–6 min | Calves, thighs, hamstrings, inner thigh, feet |
-| **A2 Hips & back** | Every day | 5–6 min | Hip flexors, glutes, deep hip rotators, outer hip, trunk |
-| **A3 Upper body & neck** | Every day | 5–6 min | Chest, shoulders, upper back, arms, wrists, neck |
-| **B Deep-squat practice** | Every day | 3–4 min | Ankle and hip prep, then accumulated deep-squat time on a progression ladder |
-| **C Strength** | 3 days a week (default Mon/Wed/Fri) | 10–12 min | Squat, hip hinge, two band pulls, two core moves, optional push-up |
+| **A1 Lower body** | Every day | ~6 min | Calves, thighs, hamstrings, inner thigh, feet |
+| **A2 Hips & back** | Every day | ~6 min | Hip flexors, glutes, deep hip rotators, outer hip, trunk |
+| **A3 Upper body & neck** | Every day | ~6 min | Chest, shoulders, upper back, arms, wrists, neck |
+| **B Deep-squat practice** | Every day | ~4 min | Ankle and hip prep, then accumulated deep-squat time on a progression ladder |
+| **C Strength** | 3 days a week (default Mon/Wed/Fri) | ~11 min | Squat, hip hinge, two band pulls, two core moves, optional push-up |
 | **D Desk snacks** | Any time, optional | 1–3 min | Standing or chair moves for sitting breaks |
 
 - Section A is the core habit. Together, A1–A3 stretch **every major muscle group** once a day.
   The app's streak counts a day when all three are done, in one go or spread through the day.
-- A typical day is about 20 minutes, or about 30 on strength days. Every hold time is a
-  suggestion; the timer is optional and you move on when you're ready.
+- At the default holds, a typical day takes about 22 minutes, or about 33 on strength days,
+  including time to switch sides and get into position. Every hold time is a suggestion: the
+  timer is optional and you move on when you're ready.
 
 ---
 
@@ -63,7 +64,7 @@ list at the end. Statements that are sensible practice but not directly tested a
   [Harvard Health 2024].
 
 **How this app applies it.** Section A gives every major group one hold a day, every day. The
-default is 30 s per side, with a suggested range of 30–60 s. That fits a 15-minute budget and
+default is 30 s per side, with a suggested range of 30–60 s. That keeps Section A to about 18 minutes and
 already meets ACSM's minimum frequency [Garber 2011]. If you want faster progress, hold your
 tightest areas toward 60 s or repeat a section later in the day. That moves you toward the
 consensus volume [Warneke 2025; Thomas 2018].
@@ -185,10 +186,10 @@ has a progression ladder:
 | Slot | Ladder (easier → harder) |
 |---|---|
 | Squat | Sit-to-stand → bodyweight squat → split squat → rear-foot-elevated split squat |
-| Hip hinge | Glute bridge → single-leg glute bridge → shoulder-elevated hip thrust → single-leg hip thrust |
+| Hip hinge | Glute bridge → shoulder-elevated hip thrust → single-leg glute bridge → single-leg hip thrust |
 | Row | Doorframe row → seated band row → standing band row → single-arm band row |
 | Upper back | Wall slide → band pull-apart → band face pull |
-| Core (front) | Bent-knee dead bug → dead bug → forearm plank → plank shoulder taps |
+| Core (front) | Bird dog → dead bug → forearm plank → plank shoulder taps |
 | Core (side) | Side plank from knees → side plank → side plank with leg lift |
 | Push (optional) | Wall push-up → incline push-up → push-up → slow-lowering push-up → feet-elevated push-up |
 
@@ -237,8 +238,8 @@ knee-to-wall position) and adductor rock-backs (hips). Then a squat hold at your
 |---|---|
 | 1 | Supported squat, holding a doorframe or sturdy post |
 | 2 | Heels on a folded towel, light hand support as needed |
-| 3 | Unassisted, short holds (e.g. 4 × 20–30 s) |
-| 4 | Unassisted, longer holds (e.g. 2–3 × 60 s) |
+| 3 | Unassisted, short holds (e.g. 3 × 20–30 s) |
+| 4 | Unassisted, longer holds (e.g. 2 × 60 s) |
 | 5 | Resting squat, accumulating several minutes |
 
 The same Too easy / Good / Too hard rating drives the squat ladder.

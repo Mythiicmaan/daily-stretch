@@ -1,0 +1,1685 @@
+# Exercise library. One entry per movement; the app reads this file at startup.
+#
+# Fields: id, name, kind (stretch | mobility | strength | squat-practice), muscle_groups,
+# equipment, dose (text shown in the player), hold_seconds (optional timer default; blank =
+# no timer), sets (repeat holds, default 1), est_seconds (time estimate for rep-based moves),
+# sides (one | each), steps (3-6), cues (what you should feel, and where), mistakes (1-3),
+# easier / harder (neighbors on the progression ladder), image (frames under static/),
+# image_credit, sources (keys from content/sources.yaml; empty = general recommendation),
+# note (optional extra line).
+#
+# Length tokens like {cm:8-10} are shown in the user's units (cm or inches).
+
+muscle_groups:
+  - {id: neck, label: Neck}
+  - {id: upper_traps, label: Upper traps}
+  - {id: shoulders_front, label: Shoulders (front)}
+  - {id: shoulders_side, label: Shoulders (side)}
+  - {id: shoulders_rear, label: Shoulders (rear)}
+  - {id: chest, label: Chest}
+  - {id: upper_back, label: Upper back & rhomboids}
+  - {id: lats, label: Lats}
+  - {id: biceps, label: Biceps}
+  - {id: triceps, label: Triceps}
+  - {id: forearms_wrists, label: Forearms & wrists}
+  - {id: lower_back, label: Lower back}
+  - {id: abs_obliques, label: Abs & obliques}
+  - {id: hip_flexors, label: Hip flexors}
+  - {id: glutes, label: Glutes}
+  - {id: deep_hip_rotators, label: Piriformis & deep hip rotators}
+  - {id: adductors, label: Adductors (inner thigh)}
+  - {id: hamstrings, label: Hamstrings}
+  - {id: quads, label: Quads}
+  - {id: outer_hip, label: IT band & outer hip}
+  - {id: calves_gastroc, label: Calves (gastrocnemius)}
+  - {id: calves_soleus, label: Calves (soleus)}
+  - {id: ankles_feet, label: Ankles & feet}
+
+equipment:
+  - {id: none, label: No equipment}
+  - {id: band, label: Resistance band}
+  - {id: foam_roller, label: Foam roller}
+  - {id: wall, label: Wall}
+  - {id: chair, label: Chair}
+  - {id: doorway, label: Doorway}
+  - {id: towel, label: Towel}
+  - {id: table, label: Table or desk}
+
+exercises:
+
+  # ------------------------------------------------------------------ A1 lower body
+  - id: calf-wall-straight
+    name: Wall calf stretch (straight knee)
+    kind: stretch
+    muscle_groups: [calves_gastroc]
+    equipment: [wall]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Stand facing a wall with your hands on it at shoulder height.
+      - Step one foot back about a stride, toes pointing straight ahead.
+      - Keep the back knee straight and press the back heel into the floor.
+      - Bend the front knee and lean your hips toward the wall until you feel the stretch.
+    cues:
+      - A stretch in the upper calf of the back leg, just below the back of the knee.
+    mistakes:
+      - Letting the back heel lift off the floor.
+      - Turning the back foot out.
+      - Bending the back knee (that moves the stretch lower; it's the next stretch).
+    image: [exercises/calf-wall-straight-1.svg, exercises/calf-wall-straight-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [radford-2006, medeiros-2018, harvard-health-2024]
+
+  - id: calf-wall-bent
+    name: Wall calf stretch (bent knee)
+    kind: stretch
+    muscle_groups: [calves_soleus, ankles_feet]
+    equipment: [wall]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Stand facing a wall, hands on it, one foot a short step behind the other.
+      - Keep the back heel down and bend the back knee, sinking your hips straight down.
+      - Stop when you feel the stretch low in the calf, near the Achilles tendon.
+    cues:
+      - The lower calf and Achilles area of the back leg, sometimes the front of the ankle.
+    mistakes:
+      - Letting the back heel lift.
+      - Letting the arch collapse; keep your weight over the middle of the foot.
+    image: [exercises/calf-wall-bent-1.svg, exercises/calf-wall-bent-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [radford-2006, medeiros-2018, kim-2015]
+
+  - id: standing-quad
+    name: Standing quad stretch
+    kind: stretch
+    muscle_groups: [quads, hip_flexors]
+    equipment: [wall]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Stand tall beside a wall or chair and hold it for balance.
+      - Bend one knee and hold that ankle (or your sock or trouser leg) behind you.
+      - Draw the heel toward your buttock with your knees side by side.
+      - Tuck your tailbone under slightly to feel it in the front of the hip too.
+    cues:
+      - The front of the thigh; with the tuck, also the front of the hip.
+    mistakes:
+      - Arching your lower back.
+      - Letting the bent knee drift forward or out to the side.
+      - Yanking the ankle toward you.
+    image: [exercises/standing-quad-1.svg, exercises/standing-quad-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [harvard-health-2024]
+
+  - id: lying-hamstring
+    name: Lying hamstring stretch with strap
+    kind: stretch
+    muscle_groups: [hamstrings]
+    equipment: [band, towel]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Lie on your back and loop a band, strap, or towel around the ball of one foot.
+      - Keep the other leg flat on the floor, or bend it with the foot flat if your back prefers.
+      - Raise the looped leg with the knee straight until you feel the back of the thigh.
+      - Hold, and let the leg drift higher only as the stretch eases.
+    cues:
+      - The back of the thigh, from just above the knee up to the sitting bone.
+    mistakes:
+      - Bending the knee a lot.
+      - Lifting your hips or head off the floor.
+      - Pulling into a sharp or nervy feeling behind the knee; ease off if you feel one.
+    easier: seated-hamstring
+    image: [exercises/lying-hamstring-1.svg, exercises/lying-hamstring-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [bandy-1994, bandy-1997, feland-2001, decoster-2005]
+
+  - id: butterfly
+    name: Butterfly stretch
+    kind: stretch
+    muscle_groups: [adductors]
+    equipment: [none]
+    dose: Hold 30–60 s
+    hold_seconds: 30
+    sides: one
+    steps:
+      - Sit tall on the floor with the soles of your feet together and knees out to the sides.
+      - Hold your ankles; bring your heels in only as close as is comfortable.
+      - Sit up tall, then hinge forward a little from the hips with a long back.
+      - Let your knees relax toward the floor without pushing them.
+    cues:
+      - The inner thighs, sometimes into the groin.
+    mistakes:
+      - Rounding your back to get lower.
+      - Bouncing your knees.
+      - Forcing your knees down with your hands or elbows.
+    image: [exercises/butterfly-1.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [warneke-2025]
+
+  - id: kneeling-toe
+    name: Kneeling toe stretch
+    kind: stretch
+    muscle_groups: [ankles_feet]
+    equipment: [none]
+    dose: Hold 20–45 s
+    hold_seconds: 20
+    sides: one
+    steps:
+      - Kneel on a soft surface with your toes tucked under, balls of the feet on the floor.
+      - Keep your hands on the floor in front of you for support.
+      - Slowly sit back toward your heels, controlling how much weight goes back.
+    cues:
+      - The underside of the toes and the arch of the foot.
+    mistakes:
+      - Dropping your full weight back straight away.
+      - Letting the little toes come untucked.
+    easier: seated-toe-pull
+    image: [exercises/kneeling-toe-1.svg, exercises/kneeling-toe-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  # ------------------------------------------------------------------ A2 hips & back
+  - id: half-kneeling-hip-flexor
+    name: Half-kneeling hip flexor stretch
+    kind: stretch
+    muscle_groups: [hip_flexors, quads]
+    equipment: [none]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Kneel on one knee (cushion under it) with the other foot flat in front, both knees at about 90°.
+      - Squeeze the glute of the kneeling leg and tuck your tailbone under slightly.
+      - Keeping the tuck, shift your hips forward a few centimetres until you feel the stretch.
+      - Stay tall. For more, raise the arm on the kneeling side overhead.
+    cues:
+      - The front of the hip and upper thigh on the kneeling side.
+    mistakes:
+      - Arching your lower back instead of tucking.
+      - Lunging far forward without the tuck (the stretch disappears).
+      - Letting the front knee cave inward.
+    easier: standing-hip-flexor
+    harder: couch-stretch
+    image: [exercises/half-kneeling-hip-flexor-1.svg, exercises/half-kneeling-hip-flexor-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [winters-2004, harvard-health-2024]
+
+  - id: sphinx
+    name: Sphinx stretch
+    kind: stretch
+    muscle_groups: [abs_obliques, hip_flexors]
+    equipment: [none]
+    dose: Hold 30–60 s
+    hold_seconds: 30
+    sides: one
+    steps:
+      - Lie face down with your elbows under your shoulders and forearms flat.
+      - Press your forearms down and lift your chest, keeping your hips on the floor.
+      - Relax your glutes and lower back and breathe into your belly.
+    cues:
+      - A gentle stretch along the stomach and the front of the hips. Mild pressure in the lower back is common; it should never hurt.
+    mistakes:
+      - Shrugging your shoulders up to your ears.
+      - Pushing up so high that your lower back pinches.
+    image: [exercises/sphinx-1.svg, exercises/sphinx-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: childs-pose
+    name: Child's pose with arm reach
+    kind: stretch
+    muscle_groups: [lower_back, lats]
+    equipment: [none]
+    dose: Hold 30–60 s
+    hold_seconds: 30
+    sides: one
+    steps:
+      - Kneel with your big toes together and knees about hip-width or wider.
+      - Sit your hips back toward your heels.
+      - Walk your hands forward and rest your forehead on the floor or a cushion.
+      - Reach your arms long and let your chest sink toward the floor.
+    cues:
+      - The lower back, the sides of the back (lats), and the backs of the shoulders.
+    mistakes:
+      - Forcing your hips down if your knees complain (put a cushion behind your knees).
+      - Shrugging your shoulders.
+    image: [exercises/childs-pose-1.svg, exercises/childs-pose-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: figure-four
+    name: Lying figure-4 stretch
+    kind: stretch
+    muscle_groups: [glutes, deep_hip_rotators]
+    equipment: [none]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Lie on your back with both knees bent and feet flat.
+      - Cross one ankle over the opposite knee and let the crossed knee fall open.
+      - Hold behind the thigh of the bottom leg and draw it toward your chest.
+      - Keep your head and shoulders relaxed on the floor.
+    cues:
+      - The outer buttock and deep in the hip of the crossed leg.
+    mistakes:
+      - Lifting your head off the floor.
+      - Letting the crossed foot go floppy; keep that ankle flexed to protect the knee.
+      - Pulling into knee pain.
+    easier: seated-figure-four
+    harder: pigeon
+    image: [exercises/figure-four-1.svg, exercises/figure-four-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: lying-outer-hip
+    name: Lying outer-hip stretch (leg across)
+    kind: stretch
+    muscle_groups: [outer_hip, glutes]
+    equipment: [band, towel]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Lie on your back and loop a band or towel around one foot, that leg pointing straight up.
+      - Hold both ends in the opposite hand.
+      - Guide the straight leg across your body toward the other side, keeping both shoulders on the floor.
+      - Stop when you feel the outside of the hip and thigh; the hip on that side may lift a little.
+    cues:
+      - The outside of the hip and upper thigh.
+    mistakes:
+      - Bending the knee.
+      - Rolling your whole body over instead of moving the leg.
+      - Lifting your shoulders off the floor.
+    image: [exercises/lying-outer-hip-1.svg, exercises/lying-outer-hip-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: supine-twist
+    name: Lying spinal twist
+    kind: stretch
+    muscle_groups: [abs_obliques, lower_back, glutes]
+    equipment: [none]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Lie on your back with your arms out to the sides at shoulder height.
+      - Bend both knees with your feet flat on the floor.
+      - Let both knees fall slowly to one side, keeping both shoulders on the floor.
+      - Turn your head the other way if that feels comfortable.
+    cues:
+      - The side of your torso, your lower back, and the outer hip.
+    mistakes:
+      - Letting the opposite shoulder lift.
+      - Forcing your knees to the floor or twisting quickly.
+    image: [exercises/supine-twist-1.svg, exercises/supine-twist-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  # ------------------------------------------------------------------ A3 upper body & neck
+  - id: doorway-chest
+    name: One-arm doorway chest stretch
+    kind: stretch
+    muscle_groups: [chest, shoulders_front, biceps]
+    equipment: [doorway]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Stand in a doorway and place one forearm on the frame, elbow at shoulder height.
+      - Step forward with the same-side foot until you feel a stretch across the chest.
+      - Keep that shoulder down, away from your ear, and your ribs down.
+      - For more biceps stretch, straighten the arm and press the palm flat on the frame.
+    cues:
+      - The front of the chest and shoulder; with a straight arm, also the biceps.
+    mistakes:
+      - Shrugging or letting the shoulder roll forward.
+      - Arching your lower back.
+      - Pushing into a pinching feeling at the front of the shoulder.
+    image: [exercises/doorway-chest-1.svg, exercises/doorway-chest-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [borstad-2006]
+
+  - id: cross-body-shoulder
+    name: Cross-body shoulder stretch
+    kind: stretch
+    muscle_groups: [shoulders_rear, shoulders_side, upper_back]
+    equipment: [none]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Stand or sit tall and bring one arm straight across your chest at shoulder height.
+      - With your other hand, hold that arm just above the elbow.
+      - Gently draw the arm closer to your chest without turning your body.
+      - Keep the stretching shoulder down, away from your ear.
+    cues:
+      - The back and side of the shoulder, sometimes between the shoulder blades.
+    mistakes:
+      - Pulling on the elbow joint itself.
+      - Twisting your body to follow the arm.
+      - Shrugging.
+    image: [exercises/cross-body-shoulder-1.svg, exercises/cross-body-shoulder-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [mcclure-2007]
+
+  - id: overhead-triceps
+    name: Overhead triceps stretch
+    kind: stretch
+    muscle_groups: [triceps, lats]
+    equipment: [none]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Raise one arm overhead, then bend the elbow so your hand drops behind your head.
+      - Hold the bent elbow with your other hand.
+      - Gently guide the elbow back and toward your head.
+      - Lean a little to the side away from the raised arm to feel the side of your back too.
+    cues:
+      - The back of the upper arm; with the side lean, down the side of the back.
+    mistakes:
+      - Arching your lower back.
+      - Pushing your head forward.
+    image: [exercises/overhead-triceps-1.svg, exercises/overhead-triceps-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: upper-back-round
+    name: Upper-back reach and round
+    kind: stretch
+    muscle_groups: [upper_back, shoulders_rear]
+    equipment: [none]
+    dose: Hold 30–60 s
+    hold_seconds: 30
+    sides: one
+    steps:
+      - Stand or sit tall and clasp your hands in front of you at chest height.
+      - Push your hands forward and round your upper back so your shoulder blades spread apart.
+      - Let your chin drop slightly toward your chest.
+      - Breathe into the back of your ribs.
+    cues:
+      - Between and around the shoulder blades.
+    mistakes:
+      - Rounding only your neck.
+      - Holding your breath.
+    image: [exercises/upper-back-round-1.svg, exercises/upper-back-round-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: wrist-flexor
+    name: Desk wrist flexor stretch
+    kind: stretch
+    muscle_groups: [forearms_wrists]
+    equipment: [table]
+    dose: Hold 20–30 s
+    hold_seconds: 20
+    sides: one
+    steps:
+      - Stand at a desk or table and place both palms flat on it, fingers pointing back toward you.
+      - Keep your elbows straight.
+      - Gently shift your weight back until you feel a stretch along the forearms.
+    cues:
+      - The palm side of both forearms.
+    mistakes:
+      - Bending the elbows.
+      - Leaning back so far that the wrists hurt.
+    image: [exercises/wrist-flexor-1.svg, exercises/wrist-flexor-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: wrist-extensor
+    name: Desk wrist extensor stretch
+    kind: stretch
+    muscle_groups: [forearms_wrists]
+    equipment: [table]
+    dose: Hold 20–30 s
+    hold_seconds: 20
+    sides: one
+    steps:
+      - Stand at a desk or table and place the backs of both hands on it, fingers pointing back toward you.
+      - Keep your elbows straight.
+      - Gently shift your weight back until you feel a stretch along the tops of the forearms.
+    cues:
+      - The top of both forearms, often near the elbow.
+    mistakes:
+      - Bending the elbows.
+      - Pressing hard into the backs of the hands.
+    image: [exercises/wrist-extensor-1.svg, exercises/wrist-extensor-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: upper-trap-neck
+    name: Upper trap neck stretch
+    kind: stretch
+    muscle_groups: [neck, upper_traps]
+    equipment: [chair]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Sit tall. To stretch your right side, hold the side of the chair seat with your right hand.
+      - Tilt your head so your left ear moves toward your left shoulder.
+      - Rest your left hand lightly on your head for a little extra stretch; don't pull.
+      - Switch hands and sides for the other side.
+    cues:
+      - The side of the neck and the top of the shoulder on the side you're stretching.
+    mistakes:
+      - Letting the stretching shoulder creep up.
+      - Pulling your head with force.
+      - Letting your head turn or drop forward.
+    image: [exercises/upper-trap-neck-1.svg, exercises/upper-trap-neck-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [tunwattanapong-2016]
+
+  # ------------------------------------------------------------------ more stretches (library, snacks, ladders)
+  - id: seated-hamstring
+    name: Seated hamstring stretch (chair)
+    kind: stretch
+    muscle_groups: [hamstrings]
+    equipment: [chair]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Sit near the front edge of a sturdy chair.
+      - Straighten one leg in front with the heel on the floor and toes up; keep the other foot flat.
+      - With a long, straight back, hinge forward from the hips until you feel the back of the thigh.
+      - Rest your hands on your bent leg.
+    cues:
+      - The back of the straight leg's thigh.
+    mistakes:
+      - Rounding your back to reach further.
+      - Locking the knee hard.
+    harder: lying-hamstring
+    image: [exercises/seated-hamstring-1.svg, exercises/seated-hamstring-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [decoster-2005]
+
+  - id: standing-hip-flexor
+    name: Standing hip flexor stretch
+    kind: stretch
+    muscle_groups: [hip_flexors]
+    equipment: [chair]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Stand in a long split stance with the back heel lifted; hold a chair or desk if needed.
+      - Tuck your tailbone under and squeeze the glute of the back leg.
+      - Bend the front knee slightly and shift your hips forward until you feel the front of the back hip.
+      - Stay tall through your chest.
+    cues:
+      - The front of the hip on the back-leg side.
+    mistakes:
+      - Arching your lower back.
+      - Leaning your upper body forward.
+    harder: half-kneeling-hip-flexor
+    image: [exercises/standing-hip-flexor-1.svg, exercises/standing-hip-flexor-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [winters-2004]
+
+  - id: couch-stretch
+    name: Couch stretch
+    kind: stretch
+    muscle_groups: [hip_flexors, quads]
+    equipment: [wall, chair]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Kneel with your back to a couch or wall, with a cushion under your knee.
+      - Place the top of one foot up against the couch or wall behind you, knee deeply bent.
+      - Step the other foot forward into a lunge, foot flat.
+      - Tuck your tailbone and lift your chest only as upright as is comfortable, hands on the front knee.
+    cues:
+      - A strong stretch in the front of the thigh and hip of the back leg.
+    mistakes:
+      - Arching your lower back.
+      - Going fully upright too soon.
+      - Kneeling on a bare knee; pad it, or move the knee a little away from the wall.
+    easier: half-kneeling-hip-flexor
+    image: [exercises/couch-stretch-1.svg, exercises/couch-stretch-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: seated-figure-four
+    name: Seated figure-4 stretch
+    kind: stretch
+    muscle_groups: [glutes, deep_hip_rotators]
+    equipment: [chair]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Sit tall near the front of a chair with your feet flat.
+      - Cross one ankle over the opposite knee, keeping that ankle flexed.
+      - With a long back, hinge forward from your hips until you feel the outer hip of the crossed leg.
+    cues:
+      - The outer buttock and deep hip of the crossed leg.
+    mistakes:
+      - Rounding your back instead of hinging.
+      - Pressing down hard on the crossed knee.
+    harder: figure-four
+    image: [exercises/seated-figure-four-1.svg, exercises/seated-figure-four-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: pigeon
+    name: Pigeon stretch
+    kind: stretch
+    muscle_groups: [glutes, deep_hip_rotators, hip_flexors]
+    equipment: [none]
+    dose: Hold 30–60 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - From hands and knees, bring one knee forward behind the same-side wrist, shin angled under your body.
+      - Slide the other leg straight back with the top of the foot down.
+      - Square your hips toward the floor; put a cushion under the front hip if it doesn't reach.
+      - Stay up on your hands, or lower toward your forearms for more.
+    cues:
+      - The outer buttock and deep hip of the front leg; the front of the hip on the back leg.
+    mistakes:
+      - Letting your hips tip to one side.
+      - Ignoring knee pain in the front leg; bring that heel closer to your groin.
+    easier: figure-four
+    image: [exercises/pigeon-1.svg, exercises/pigeon-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: levator-neck
+    name: Levator scapulae neck stretch
+    kind: stretch
+    muscle_groups: [neck, upper_traps]
+    equipment: [chair]
+    dose: Hold 20–30 s each side
+    hold_seconds: 20
+    sides: each
+    steps:
+      - Sit tall. To stretch your right side, hold the chair seat with your right hand.
+      - Turn your head about 45° to the left, then tip your nose down toward your left armpit.
+      - Rest your left hand on the back of your head without pulling.
+    cues:
+      - The back of the neck down to the top of the shoulder blade, on the right.
+    mistakes:
+      - Pulling on your head.
+      - Letting the stretching shoulder rise.
+    image: [exercises/levator-neck-1.svg, exercises/levator-neck-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [tunwattanapong-2016]
+
+  - id: standing-side-bend
+    name: Standing side bend
+    kind: stretch
+    muscle_groups: [abs_obliques, lats]
+    equipment: [none]
+    dose: Hold 20–30 s each side
+    hold_seconds: 20
+    sides: each
+    steps:
+      - Stand tall with your feet hip-width apart.
+      - Raise one arm overhead.
+      - Reach up and over to the opposite side, keeping your hips centered.
+      - Don't lean forward or back.
+    cues:
+      - Along the side of your torso and under the raised arm.
+    mistakes:
+      - Twisting or leaning forward.
+      - Pushing your hips out a long way.
+    image: [exercises/standing-side-bend-1.svg, exercises/standing-side-bend-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: seated-toe-pull
+    name: Seated toe and arch stretch
+    kind: stretch
+    muscle_groups: [ankles_feet]
+    equipment: [chair]
+    dose: Hold 30 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Sit and cross one ankle over the opposite knee.
+      - Hold your toes and draw them back toward your shin.
+      - Feel along the arch with the thumb of your other hand.
+    cues:
+      - The arch of the foot and the underside of the toes.
+    mistakes:
+      - Pulling only the big toe.
+    harder: kneeling-toe
+    image: [exercises/seated-toe-pull-1.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: thread-the-needle
+    name: Thread the needle
+    kind: stretch
+    muscle_groups: [upper_back, shoulders_rear]
+    equipment: [none]
+    dose: Hold 20–30 s each side
+    hold_seconds: 20
+    sides: each
+    steps:
+      - Start on hands and knees.
+      - Slide one arm, palm up, under your body toward the opposite side.
+      - Lower that shoulder and the side of your head toward the floor.
+      - Keep your hips over your knees.
+    cues:
+      - The back of the shoulder and between the shoulder blades.
+    mistakes:
+      - Sitting your hips back or to the side.
+      - Putting weight on your neck.
+    image: [exercises/thread-the-needle-1.svg, exercises/thread-the-needle-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  # ------------------------------------------------------------------ mobility & warm-ups
+  - id: march-warm-up
+    name: "Warm-up: march in place"
+    kind: mobility
+    muscle_groups: []
+    equipment: [none]
+    dose: About 60 s
+    hold_seconds: 60
+    sides: one
+    steps:
+      - March in place, lifting your knees toward hip height.
+      - Swing your arms naturally.
+      - Keep going for about a minute, until you feel a little warmer.
+    cues:
+      - A little warmer and looser, not out of breath.
+    mistakes:
+      - Rushing; this is gentle.
+    image: [exercises/march-warm-up-1.svg, exercises/march-warm-up-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [harvard-health-2024]
+
+  - id: dynamic-warm-up
+    name: "Warm-up: leg swings and arm circles"
+    kind: mobility
+    muscle_groups: [hip_flexors, hamstrings, shoulders_side]
+    equipment: [wall]
+    dose: 10 leg swings each leg, 10 arm circles each way
+    est_seconds: 60
+    sides: one
+    steps:
+      - Hold a wall or chair. Swing one leg forward and back 10 times, a little bigger each time; switch legs.
+      - Stand tall and make 10 slow arm circles forward, then 10 backward.
+      - Finish with 5 easy squats to a comfortable depth.
+    cues:
+      - Your hips and shoulders loosening through a growing range.
+    mistakes:
+      - Flinging the leg hard; keep it controlled.
+    image: [exercises/dynamic-warm-up-1.svg, exercises/dynamic-warm-up-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [behm-2016, opplert-2018]
+
+  - id: chin-tuck
+    name: Chin tucks
+    kind: mobility
+    muscle_groups: [neck]
+    equipment: [none]
+    dose: 10 slow reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Sit or stand tall, looking straight ahead.
+      - Glide your head straight back, making a "double chin", without tipping up or down.
+      - Hold 2–3 seconds, then relax. Repeat.
+    cues:
+      - A stretch at the back of the neck where it meets the skull.
+    mistakes:
+      - Nodding your head down instead of gliding it back.
+    image: [exercises/chin-tuck-1.svg, exercises/chin-tuck-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: seated-thoracic-extension
+    name: Seated upper-back extension
+    kind: mobility
+    muscle_groups: [upper_back, chest]
+    equipment: [chair]
+    dose: 8 slow reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Sit in a chair whose backrest reaches about the middle of your back.
+      - Lace your fingers behind your head, elbows pointing forward.
+      - Lean back over the top of the backrest, lifting your chest toward the ceiling.
+      - Return to upright and repeat slowly.
+    cues:
+      - Movement in the upper back and a stretch across the chest.
+    mistakes:
+      - Bending at the lower back instead of the upper back.
+      - Pulling on your neck with your hands.
+    image: [exercises/seated-thoracic-extension-1.svg, exercises/seated-thoracic-extension-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: open-book
+    name: Open book rotation
+    kind: mobility
+    muscle_groups: [upper_back, chest]
+    equipment: [none]
+    dose: 8 slow reps each side
+    est_seconds: 45
+    sides: each
+    steps:
+      - Lie on one side with hips and knees bent to about 90°, arms straight out in front, palms together.
+      - Keeping your knees together and down, lift the top arm up and over to the other side.
+      - Follow your hand with your eyes and let your chest open toward the ceiling; pause 2–3 s.
+      - Return and repeat.
+    cues:
+      - Rotation through the upper back and a stretch across the chest.
+    mistakes:
+      - Letting your knees lift or slide apart.
+      - Forcing the arm to the floor.
+    image: [exercises/open-book-1.svg, exercises/open-book-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: cat-cow
+    name: Cat-cow
+    kind: mobility
+    muscle_groups: [lower_back, upper_back, abs_obliques]
+    equipment: [none]
+    dose: 8 slow reps
+    est_seconds: 45
+    sides: one
+    steps:
+      - Start on hands and knees, hands under shoulders and knees under hips.
+      - Breathe out and round your back up toward the ceiling, tucking your chin and tailbone.
+      - Breathe in and let your belly drop, lifting your chest and tailbone.
+      - Move slowly through the whole range.
+    cues:
+      - Your whole spine moving, from neck to tailbone.
+    mistakes:
+      - Moving only at the neck or lower back.
+      - Rushing.
+    image: [exercises/cat-cow-1.svg, exercises/cat-cow-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  # ------------------------------------------------------------------ foam roller (optional)
+  - id: roll-upper-back
+    name: Foam roll upper back
+    kind: mobility
+    muscle_groups: [upper_back]
+    equipment: [foam_roller]
+    dose: 45–60 s
+    hold_seconds: 45
+    sides: one
+    steps:
+      - Sit on the floor with a foam roller behind you, across your upper back below the shoulder blades.
+      - Cross your arms over your chest, plant your feet, and lift your hips a little.
+      - Roll slowly between the bottom of your shoulder blades and the top of your shoulders.
+      - Pause and breathe on tight spots. Don't roll your lower back.
+    cues:
+      - Firm, tolerable pressure over the upper-back muscles.
+    mistakes:
+      - Rolling onto the lower back or neck.
+      - Rolling fast.
+    note: Optional. Foam rolling feels good for many people and gives short-term range, but no more than stretching.
+    image: [exercises/roll-upper-back-1.svg, exercises/roll-upper-back-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [wilke-2020, konrad-2022, wiewelhove-2019]
+
+  - id: roll-quads
+    name: Foam roll quads
+    kind: mobility
+    muscle_groups: [quads]
+    equipment: [foam_roller]
+    dose: 30–60 s
+    hold_seconds: 45
+    sides: one
+    steps:
+      - Lie face down on your forearms with the roller under the front of your thighs.
+      - Roll slowly from just above the knees to just below the hips.
+      - Shift your weight onto one leg for more pressure.
+    cues:
+      - Firm, tolerable pressure along the front of the thighs.
+    mistakes:
+      - Letting your hips sag and arch your lower back.
+      - Rolling over the kneecap.
+    note: Optional. See the guide for what foam rolling can and can't do.
+    image: [exercises/roll-quads-1.svg, exercises/roll-quads-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [wilke-2020, konrad-2022]
+
+  - id: roll-calves
+    name: Foam roll calves
+    kind: mobility
+    muscle_groups: [calves_gastroc, calves_soleus]
+    equipment: [foam_roller]
+    dose: 30–45 s each side
+    hold_seconds: 30
+    sides: each
+    steps:
+      - Sit with the roller under one calf and your hands on the floor behind you.
+      - Cross the other leg on top for more pressure, or keep it on the floor for less.
+      - Lift your hips and roll slowly from just above the ankle to just below the knee.
+    cues:
+      - Firm, tolerable pressure along the calf.
+    mistakes:
+      - Rolling over the back of the knee.
+    note: Optional. In studies, calf rolling didn't improve ankle range long-term; the calf stretches do that job.
+    image: [exercises/roll-calves-1.svg, exercises/roll-calves-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [konrad-2022]
+
+  # ------------------------------------------------------------------ B deep-squat practice
+  - id: ankle-rocks
+    name: Knee-to-wall ankle rocks
+    kind: squat-practice
+    muscle_groups: [ankles_feet, calves_soleus]
+    equipment: [wall]
+    dose: 10 slow rocks each side
+    est_seconds: 30
+    sides: each
+    steps:
+      - Stand facing a wall in a split stance, front toes about a hand-width ({cm:8-10}) from the wall, hands on the wall.
+      - Keeping the front heel down, bend the front knee forward to touch the wall, knee over the middle toes.
+      - Return and repeat smoothly.
+      - Move the foot back a little if it's easy, or closer if the heel lifts.
+    cues:
+      - The front of the ankle and the lower calf.
+    mistakes:
+      - Letting the heel lift.
+      - Letting the knee cave inward.
+    note: "Self-check: the farthest toe-to-wall distance where your knee still touches with the heel down. A change of about {cm:2} or more is likely real."
+    image: [exercises/ankle-rocks-1.svg, exercises/ankle-rocks-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [powden-2015, kim-2015, endo-2020]
+
+  - id: adductor-rock-back
+    name: Adductor rock-backs
+    kind: squat-practice
+    muscle_groups: [adductors, glutes]
+    equipment: [none]
+    dose: 10 slow reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Start on hands and knees, then slide your knees wide, as far as is comfortable, ankles in line with knees.
+      - Keep your back long and slowly rock your hips back toward your heels.
+      - Pause where you feel your inner thighs, then rock forward again.
+    cues:
+      - The inner thighs and groin.
+    mistakes:
+      - Rounding your back to get further.
+      - Rocking quickly.
+    image: [exercises/adductor-rock-back-1.svg, exercises/adductor-rock-back-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: squat-hold-supported
+    name: Supported deep squat
+    kind: squat-practice
+    muscle_groups: [ankles_feet, calves_soleus, glutes, adductors, lower_back]
+    equipment: [doorway]
+    dose: 3 × 30 s holds (90 s in total)
+    hold_seconds: 30
+    sets: 3
+    sides: one
+    steps:
+      - Face a doorframe or sturdy post with your feet a bit wider than your hips, toes turned out slightly.
+      - Hold the frame at about waist height with both hands.
+      - Keeping your heels down, sit your hips down between your heels as far as is comfortable, using your arms to help.
+      - Keep your chest up and your knees pointing over your toes. Breathe and relax into it.
+      - Stand up using the frame. Rest a few seconds between holds.
+    cues:
+      - A stretch through the ankles, calves, hips, and lower back. You should feel supported, not strained.
+    mistakes:
+      - Letting your heels lift (put a folded towel under them instead; that's the next step).
+      - Letting your knees cave in.
+      - Dropping into knee pain.
+    harder: squat-hold-heels-raised
+    image: [exercises/squat-hold-supported-1.svg, exercises/squat-hold-supported-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [hemmerich-2006, kim-2015, macrum-2012]
+
+  - id: squat-hold-heels-raised
+    name: Deep squat, heels on a towel
+    kind: squat-practice
+    muscle_groups: [ankles_feet, calves_soleus, glutes, adductors, lower_back]
+    equipment: [towel]
+    dose: 3 × 30 s holds (90 s in total)
+    hold_seconds: 30
+    sets: 3
+    sides: one
+    steps:
+      - Fold a towel to about {cm:2-3} thick and stand with your heels on it, feet a bit wider than your hips, toes out slightly.
+      - Hold a doorframe or chair lightly if you need balance, using as little support as you can.
+      - Sit down into a deep squat with your chest up and knees over your toes.
+      - Hold and breathe. Stand up and rest a few seconds between holds.
+    cues:
+      - Ankles, hips, and lower back, with less pull at the ankles than flat-footed.
+    mistakes:
+      - Leaning hard on your support.
+      - Letting your knees cave in.
+    easier: squat-hold-supported
+    harder: squat-hold-short
+    image: [exercises/squat-hold-heels-raised-1.svg, exercises/squat-hold-heels-raised-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [macrum-2012, kim-2015]
+
+  - id: squat-hold-short
+    name: Deep squat, short holds
+    kind: squat-practice
+    muscle_groups: [ankles_feet, calves_soleus, glutes, adductors, lower_back]
+    equipment: [none]
+    dose: 3 × 20–30 s holds
+    hold_seconds: 30
+    sets: 3
+    sides: one
+    steps:
+      - Stand with your feet a bit wider than your hips, toes turned out slightly.
+      - Reach your arms forward for balance and sit straight down into a deep squat, heels flat.
+      - Rest your elbows inside your knees and gently press them out; keep your chest up.
+      - Hold, then stand up (hands on your thighs if you need to). Rest between holds.
+    cues:
+      - Ankles, calves, inner thighs, and hips.
+    mistakes:
+      - Letting your heels lift; go back a step if they won't stay down.
+      - Collapsing your chest onto your thighs.
+    easier: squat-hold-heels-raised
+    harder: squat-hold-long
+    image: [exercises/squat-hold-short-1.svg, exercises/squat-hold-short-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [hemmerich-2006, kim-2015]
+
+  - id: squat-hold-long
+    name: Deep squat, longer holds
+    kind: squat-practice
+    muscle_groups: [ankles_feet, calves_soleus, glutes, adductors, lower_back]
+    equipment: [none]
+    dose: 2 × 60 s holds
+    hold_seconds: 60
+    sets: 2
+    sides: one
+    steps:
+      - Sit down into a deep squat with your heels flat and feet a bit wider than your hips.
+      - Rest your elbows inside your knees, or reach your arms forward.
+      - Hold for a minute, shifting your weight gently side to side or front to back if it helps.
+      - Stand up and rest between holds.
+    cues:
+      - A settled stretch through ankles and hips that eases as the minute goes on.
+    mistakes:
+      - Holding your breath.
+      - Staying down through knee or hip pain.
+    easier: squat-hold-short
+    harder: resting-squat
+    image: [exercises/squat-hold-long-1.svg, exercises/squat-hold-long-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [hemmerich-2006]
+
+  - id: resting-squat
+    name: Resting squat
+    kind: squat-practice
+    muscle_groups: [ankles_feet, calves_soleus, glutes, adductors, lower_back]
+    equipment: [none]
+    dose: 2 × 90 s or more (build toward several minutes)
+    hold_seconds: 90
+    sets: 2
+    sides: one
+    steps:
+      - Sit down into a deep squat with your heels flat.
+      - Let your arms relax forward or rest on your knees, and let your back round naturally.
+      - Breathe and settle. Use this position for everyday things like reading or waiting.
+      - Stand up whenever your knees or hips feel uncomfortable.
+    cues:
+      - Relaxed, like a resting position rather than an exercise.
+    mistakes:
+      - Forcing extra time when something aches.
+    easier: squat-hold-long
+    image: [exercises/resting-squat-1.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [hemmerich-2006]
+
+  # ------------------------------------------------------------------ C strength: squat
+  - id: sit-to-stand
+    name: Sit-to-stand
+    kind: strength
+    muscle_groups: [quads, glutes]
+    equipment: [chair]
+    dose: 8–12 reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Sit near the front of a sturdy chair placed against a wall, feet flat and hip-width apart.
+      - Lean forward slightly, press through your whole foot, and stand up without using your hands.
+      - Slowly sit back down, touching the chair lightly, and repeat.
+    cues:
+      - Effort in the fronts of the thighs and the glutes.
+    mistakes:
+      - Dropping onto the chair.
+      - Letting your knees cave inward.
+    harder: bodyweight-squat
+    image: [exercises/sit-to-stand-1.svg, exercises/sit-to-stand-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [acsm-2009]
+
+  - id: bodyweight-squat
+    name: Bodyweight squat
+    kind: strength
+    muscle_groups: [quads, glutes]
+    equipment: [none]
+    dose: 8–12 reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Stand with your feet shoulder-width apart, toes turned out slightly.
+      - Reach your arms forward, push your hips back, and bend your knees with your heels down.
+      - Lower until your thighs are about parallel to the floor, or as deep as you can with good form.
+      - Push through your feet to stand tall.
+    cues:
+      - Effort in the thighs and glutes.
+    mistakes:
+      - Knees caving inward.
+      - Heels lifting.
+      - Rounding your back at the bottom.
+    easier: sit-to-stand
+    harder: split-squat
+    image: [exercises/bodyweight-squat-1.svg, exercises/bodyweight-squat-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [acsm-2009, alizadeh-2023]
+
+  - id: split-squat
+    name: Split squat
+    kind: strength
+    muscle_groups: [quads, glutes]
+    equipment: [none]
+    dose: 6–10 reps each side
+    est_seconds: 35
+    sides: each
+    steps:
+      - Stand in a long split stance, feet hip-width apart side to side, back heel lifted.
+      - Lower straight down until your back knee nearly touches the floor; keep your front shin fairly upright.
+      - Push through the front foot to rise.
+      - Do all reps on one side, then switch. Hold a wall for balance if needed.
+    cues:
+      - Effort mostly in the front thigh and glute.
+    mistakes:
+      - Letting the front knee cave in.
+      - Pushing off the back foot instead of the front.
+    easier: bodyweight-squat
+    harder: rfe-split-squat
+    image: [exercises/split-squat-1.svg, exercises/split-squat-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [acsm-2009]
+
+  - id: rfe-split-squat
+    name: Rear-foot-elevated split squat
+    kind: strength
+    muscle_groups: [quads, glutes, hip_flexors]
+    equipment: [chair]
+    dose: 6–10 reps each side
+    est_seconds: 40
+    sides: each
+    steps:
+      - Stand about a stride in front of a sturdy chair or couch, facing away from it.
+      - Rest the top of one foot on the seat behind you.
+      - Lower your back knee toward the floor, keeping your front heel down and your torso tall.
+      - Push through the front foot to rise. Do all reps, then switch.
+    cues:
+      - Strong effort in the front thigh and glute, and a stretch in the front of the back hip.
+    mistakes:
+      - Standing too close to the chair (the front heel lifts).
+      - Letting the front knee cave in.
+    easier: split-squat
+    image: [exercises/rfe-split-squat-1.svg, exercises/rfe-split-squat-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [acsm-2009]
+
+  # ------------------------------------------------------------------ C strength: hip hinge
+  - id: glute-bridge
+    name: Glute bridge
+    kind: strength
+    muscle_groups: [glutes, hamstrings]
+    equipment: [none]
+    dose: 10–15 reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Lie on your back with knees bent, feet flat and hip-width apart, arms by your sides.
+      - Brace your stomach lightly and squeeze your glutes.
+      - Lift your hips until your body is in a straight line from shoulders to knees.
+      - Pause 1–2 s at the top, then lower slowly.
+    cues:
+      - Effort in the glutes, and some in the hamstrings.
+    mistakes:
+      - Arching your lower back at the top instead of squeezing the glutes.
+      - Pushing through your toes; push through your heels.
+    harder: hip-thrust
+    image: [exercises/glute-bridge-1.svg, exercises/glute-bridge-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [ekstrom-2007]
+
+  - id: hip-thrust
+    name: Shoulder-elevated hip thrust
+    kind: strength
+    muscle_groups: [glutes, hamstrings]
+    equipment: [chair]
+    dose: 8–12 reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Sit on the floor with your upper back (just below the shoulder blades) against the edge of a couch or a chair braced against a wall.
+      - Bend your knees with your feet flat and hip-width apart.
+      - Drive through your heels to lift your hips until your body is straight from shoulders to knees, chin slightly tucked.
+      - Squeeze your glutes at the top, then lower with control.
+    cues:
+      - Strong effort in the glutes.
+    mistakes:
+      - Arching your lower back at the top.
+      - Using a chair that can slide.
+    easier: glute-bridge
+    harder: single-leg-glute-bridge
+    image: [exercises/hip-thrust-1.svg, exercises/hip-thrust-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: single-leg-glute-bridge
+    name: Single-leg glute bridge
+    kind: strength
+    muscle_groups: [glutes, hamstrings]
+    equipment: [none]
+    dose: 8–12 reps each side
+    est_seconds: 35
+    sides: each
+    steps:
+      - Lie on your back with knees bent and feet flat, then straighten one leg in line with the other thigh.
+      - Push through the heel of the planted foot to lift your hips.
+      - Keep your pelvis level; don't let one side drop.
+      - Lower slowly. Do all reps, then switch sides.
+    cues:
+      - Effort in the glute and hamstring of the planted leg.
+    mistakes:
+      - Letting the hips tilt or twist.
+      - Arching your lower back.
+    easier: hip-thrust
+    harder: single-leg-hip-thrust
+    image: [exercises/single-leg-glute-bridge-1.svg, exercises/single-leg-glute-bridge-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [ekstrom-2007]
+
+  - id: single-leg-hip-thrust
+    name: Single-leg hip thrust
+    kind: strength
+    muscle_groups: [glutes, hamstrings]
+    equipment: [chair]
+    dose: 6–10 reps each side
+    est_seconds: 40
+    sides: each
+    steps:
+      - Set up as for the hip thrust, upper back against a couch or braced chair.
+      - Lift one foot off the floor, knee bent.
+      - Drive through the planted heel to lift your hips level, then lower with control.
+      - Do all reps, then switch sides.
+    cues:
+      - Strong effort in the glute of the planted leg.
+    mistakes:
+      - Letting the hips tilt or rotate.
+      - Arching your lower back at the top.
+    easier: single-leg-glute-bridge
+    image: [exercises/single-leg-hip-thrust-1.svg, exercises/single-leg-hip-thrust-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  # ------------------------------------------------------------------ C strength: row
+  - id: doorframe-row
+    name: Doorframe row
+    kind: strength
+    muscle_groups: [upper_back, lats, biceps, shoulders_rear]
+    equipment: [doorway]
+    dose: 8–12 reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Stand in a doorway facing one edge of the frame and grip it with both hands at chest height, one hand above the other.
+      - Walk your feet close to the frame and lean back until your arms are straight and your body is in a line.
+      - Pull your chest toward the frame by squeezing your shoulder blades together and bending your elbows.
+      - Lower back slowly. Walk your feet closer to make it harder.
+    cues:
+      - Effort between the shoulder blades and in the upper arms.
+    mistakes:
+      - Using a door instead of the solid frame; test your grip with a gentle lean first.
+      - Shrugging your shoulders.
+      - Letting your hips sag.
+    harder: band-seated-row
+    image: [exercises/doorframe-row-1.svg, exercises/doorframe-row-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [andersen-2008]
+
+  - id: band-seated-row
+    name: Seated band row
+    kind: strength
+    muscle_groups: [upper_back, lats, biceps, shoulders_rear]
+    equipment: [band]
+    dose: 8–12 reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Sit on the floor with legs straight and loop the middle of a band around the soles of your feet.
+      - Hold one end in each hand with arms straight, sitting tall.
+      - Pull your hands toward your lower ribs, elbows close to your sides, squeezing your shoulder blades together.
+      - Return slowly until your arms are straight, keeping your torso still.
+    cues:
+      - Effort between the shoulder blades and in the backs of the shoulders.
+    mistakes:
+      - Leaning back to move the band.
+      - Shrugging.
+    easier: doorframe-row
+    harder: band-standing-row
+    image: [exercises/band-seated-row-1.svg, exercises/band-seated-row-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [lopes-2019, andersen-2008]
+
+  - id: band-standing-row
+    name: Standing band row
+    kind: strength
+    muscle_groups: [upper_back, lats, biceps, shoulders_rear]
+    equipment: [band, doorway]
+    dose: 8–12 reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Anchor a band at chest height (a door anchor in a closed door, or around a sturdy post).
+      - Hold an end in each hand and step back until the band is taut; feet hip-width, knees soft.
+      - Pull your hands toward your ribs with elbows close in, squeezing your shoulder blades.
+      - Return slowly. Step farther back to make it harder.
+    cues:
+      - Effort between the shoulder blades and in the backs of the shoulders.
+    mistakes:
+      - Leaning back.
+      - Shrugging.
+    easier: band-seated-row
+    harder: band-single-arm-row
+    image: [exercises/band-standing-row-1.svg, exercises/band-standing-row-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [lopes-2019]
+
+  - id: band-single-arm-row
+    name: Single-arm band row with pause
+    kind: strength
+    muscle_groups: [upper_back, lats, biceps, shoulders_rear]
+    equipment: [band, doorway]
+    dose: 8–12 reps each side
+    est_seconds: 40
+    sides: each
+    steps:
+      - Anchor a band at chest height. Stand in a split stance holding one end in one hand.
+      - Pull your elbow back past your side, keeping your chest square (don't twist).
+      - Pause 2 s with the shoulder blade squeezed, then return slowly.
+      - Do all reps, then switch sides.
+    cues:
+      - Effort around the shoulder blade of the working side.
+    mistakes:
+      - Twisting your torso to help.
+      - Shrugging.
+    easier: band-standing-row
+    image: [exercises/band-single-arm-row-1.svg, exercises/band-single-arm-row-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [lopes-2019]
+
+  # ------------------------------------------------------------------ C strength: upper back
+  - id: wall-slide
+    name: Wall slide
+    kind: strength
+    muscle_groups: [upper_back, shoulders_side]
+    equipment: [wall]
+    dose: 8–12 slow reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Stand with your back, head, and buttocks against a wall, feet a small step away.
+      - Raise your arms into a "W", elbows bent, with the backs of your arms against the wall if you can.
+      - Slide your arms up into a "Y" as far as you can while keeping contact and your ribs down.
+      - Slide back down to the W, drawing your shoulder blades down and together.
+    cues:
+      - Effort around and below the shoulder blades.
+    mistakes:
+      - Arching your lower back off the wall.
+      - Shrugging as the arms go up.
+    harder: band-pull-apart
+    image: [exercises/wall-slide-1.svg, exercises/wall-slide-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  - id: band-pull-apart
+    name: Band pull-apart
+    kind: strength
+    muscle_groups: [upper_back, shoulders_rear]
+    equipment: [band]
+    dose: 10–15 reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Stand tall holding a band in front of you at shoulder height, hands shoulder-width apart, arms straight.
+      - Pull the band apart by moving your hands out to the sides, squeezing your shoulder blades together.
+      - Bring the band to your chest, pause 1 s, then return slowly.
+      - Keep your shoulders and ribs down.
+    cues:
+      - Effort between the shoulder blades and in the backs of the shoulders.
+    mistakes:
+      - Bending your elbows a lot.
+      - Arching your back or shrugging.
+    easier: wall-slide
+    harder: band-face-pull
+    image: [exercises/band-pull-apart-1.svg, exercises/band-pull-apart-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [andersen-2008, chen-2018]
+
+  - id: band-face-pull
+    name: Band face pull
+    kind: strength
+    muscle_groups: [shoulders_rear, upper_back, upper_traps]
+    equipment: [band, doorway]
+    dose: 10–15 reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Anchor a band at about head height. Hold an end in each hand and step back until it's taut.
+      - Pull the band toward your face, leading with your elbows high and out.
+      - Finish with your hands beside your ears and elbows out, squeezing your shoulder blades.
+      - Return slowly.
+    cues:
+      - Effort in the backs of the shoulders and upper back.
+    mistakes:
+      - Pulling down to your chest instead of toward your face.
+      - Leaning back.
+    easier: band-pull-apart
+    image: [exercises/band-face-pull-1.svg, exercises/band-face-pull-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [andersen-2008]
+
+  # ------------------------------------------------------------------ C strength: core (front)
+  - id: bird-dog
+    name: Bird dog
+    kind: strength
+    muscle_groups: [abs_obliques, glutes, lower_back]
+    equipment: [none]
+    dose: 6–8 reps each side, alternating, 3-s hold
+    est_seconds: 50
+    sides: one
+    steps:
+      - Start on hands and knees with hands under shoulders, knees under hips, and a flat back.
+      - Brace your stomach lightly. Slowly reach one arm forward and the opposite leg back until both are level with your body.
+      - Hold 3 s without letting your hips rotate or your back sag.
+      - Return and switch sides, alternating for the set.
+    cues:
+      - Steady effort through your trunk and in the glute of the raised leg.
+    mistakes:
+      - Lifting the leg higher than your hip and arching your back.
+      - Rushing.
+    harder: dead-bug
+    image: [exercises/bird-dog-1.svg, exercises/bird-dog-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [mcgill-2009, ekstrom-2007]
+
+  - id: dead-bug
+    name: Dead bug
+    kind: strength
+    muscle_groups: [abs_obliques]
+    equipment: [none]
+    dose: 6–10 reps each side, alternating
+    est_seconds: 45
+    sides: one
+    steps:
+      - Lie on your back with your arms pointing at the ceiling and your knees bent at 90° above your hips.
+      - Press your lower back gently toward the floor.
+      - Slowly lower one arm overhead and straighten the opposite leg toward the floor without letting your back arch.
+      - Return and switch sides, alternating for the set.
+    cues:
+      - Effort in your stomach muscles, with your lower back staying put.
+    mistakes:
+      - Letting your lower back arch off the floor.
+      - Moving fast.
+    easier: bird-dog
+    harder: forearm-plank
+    image: [exercises/dead-bug-1.svg, exercises/dead-bug-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [mcgill-2009]
+
+  - id: forearm-plank
+    name: Forearm plank
+    kind: strength
+    muscle_groups: [abs_obliques, shoulders_front]
+    equipment: [none]
+    dose: Hold 20–40 s
+    hold_seconds: 30
+    sides: one
+    steps:
+      - Place your forearms on the floor with your elbows under your shoulders.
+      - Step your feet back so your body is in a straight line from head to heels.
+      - Brace your stomach and squeeze your glutes; don't let your hips sag or pike up.
+      - Breathe steadily and hold.
+    cues:
+      - Effort in your stomach, glutes, and shoulders.
+    mistakes:
+      - Hips sagging toward the floor.
+      - Holding your breath.
+    easier: dead-bug
+    harder: plank-shoulder-taps
+    image: [exercises/forearm-plank-1.svg, exercises/forearm-plank-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [ekstrom-2007]
+
+  - id: plank-shoulder-taps
+    name: Plank shoulder taps
+    kind: strength
+    muscle_groups: [abs_obliques, shoulders_front]
+    equipment: [none]
+    dose: 10–20 taps in total
+    est_seconds: 40
+    sides: one
+    steps:
+      - Start in a high plank, hands under shoulders and arms straight, feet a bit wider than hips.
+      - Lift one hand and tap the opposite shoulder, then put it back down.
+      - Alternate sides, keeping your hips as still as you can.
+    cues:
+      - Effort through your trunk resisting the twist.
+    mistakes:
+      - Rocking your hips side to side.
+      - Letting your hips sag.
+    easier: forearm-plank
+    image: [exercises/plank-shoulder-taps-1.svg, exercises/plank-shoulder-taps-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: []
+
+  # ------------------------------------------------------------------ C strength: core (side)
+  - id: side-plank-knees
+    name: Side plank from knees
+    kind: strength
+    muscle_groups: [abs_obliques, glutes]
+    equipment: [none]
+    dose: Hold 15–30 s each side
+    hold_seconds: 20
+    sides: each
+    steps:
+      - Lie on your side with knees bent behind you and your elbow under your shoulder.
+      - Lift your hips so your body is in a line from head to knees.
+      - Keep your top hip stacked over the bottom hip; don't roll forward.
+      - Hold, then switch sides.
+    cues:
+      - Effort along the side of your trunk and in the outer hip.
+    mistakes:
+      - Letting your hips sag.
+      - Rolling forward or back.
+    harder: side-plank
+    image: [exercises/side-plank-knees-1.svg, exercises/side-plank-knees-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [mcgill-2009, ekstrom-2007]
+
+  - id: side-plank
+    name: Side plank
+    kind: strength
+    muscle_groups: [abs_obliques, glutes]
+    equipment: [none]
+    dose: Hold 15–30 s each side
+    hold_seconds: 20
+    sides: each
+    steps:
+      - Lie on your side with legs straight, feet stacked or top foot in front, elbow under your shoulder.
+      - Lift your hips so your body is in a straight line from head to feet.
+      - Keep your hips stacked and your neck in line.
+      - Hold, then switch sides.
+    cues:
+      - Effort along the side of your trunk and in the outer hip.
+    mistakes:
+      - Hips sagging or piking.
+      - Shoulder shrugging toward the ear.
+    easier: side-plank-knees
+    harder: side-plank-leg-lift
+    image: [exercises/side-plank-1.svg, exercises/side-plank-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [mcgill-2009, ekstrom-2007]
+
+  - id: side-plank-leg-lift
+    name: Side plank with leg lift
+    kind: strength
+    muscle_groups: [abs_obliques, glutes, outer_hip]
+    equipment: [none]
+    dose: 6–10 slow lifts each side
+    est_seconds: 35
+    sides: each
+    steps:
+      - Set up a side plank with legs straight and hips lifted.
+      - Slowly raise the top leg a little above hip height, then lower it.
+      - Keep your hips up and still throughout.
+      - Do all lifts, then switch sides.
+    cues:
+      - Effort in the outer hip of the top leg and along the side of the trunk.
+    mistakes:
+      - Letting the hips drop as the leg lifts.
+    easier: side-plank
+    image: [exercises/side-plank-leg-lift-1.svg, exercises/side-plank-leg-lift-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [ekstrom-2007]
+
+  # ------------------------------------------------------------------ C strength: push (optional)
+  - id: wall-push-up
+    name: Wall push-up
+    kind: strength
+    muscle_groups: [chest, triceps, shoulders_front]
+    equipment: [wall]
+    dose: 10–15 reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Stand at arm's length from a wall with your hands on it at shoulder height, a bit wider than your shoulders.
+      - Keep your body straight from head to heels.
+      - Bend your elbows to bring your chest toward the wall, elbows about 45° from your body.
+      - Push back to straight arms.
+    cues:
+      - Effort in the chest, shoulders, and backs of the arms.
+    mistakes:
+      - Letting your hips sag or stick out.
+      - Flaring your elbows straight out to the sides.
+    harder: incline-push-up
+    image: [exercises/wall-push-up-1.svg, exercises/wall-push-up-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [kotarsky-2018]
+
+  - id: incline-push-up
+    name: Incline push-up
+    kind: strength
+    muscle_groups: [chest, triceps, shoulders_front]
+    equipment: [chair]
+    dose: 8–12 reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Put your hands on a kitchen counter, sturdy table, or a chair braced against a wall, a bit wider than your shoulders.
+      - Walk your feet back until your body is straight from head to heels.
+      - Lower your chest toward the edge, elbows about 45° from your body.
+      - Push back up to straight arms.
+    cues:
+      - Effort in the chest, shoulders, and backs of the arms.
+    mistakes:
+      - Hips sagging.
+      - Using a chair that can slide.
+    easier: wall-push-up
+    harder: push-up
+    image: [exercises/incline-push-up-1.svg, exercises/incline-push-up-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [kotarsky-2018]
+
+  - id: push-up
+    name: Push-up
+    kind: strength
+    muscle_groups: [chest, triceps, shoulders_front]
+    equipment: [none]
+    dose: 8–12 reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Start in a high plank with your hands slightly wider than your shoulders.
+      - Keep your body in a straight line and brace your stomach.
+      - Lower your chest to about a fist's height from the floor, elbows about 45° from your body.
+      - Push back up to straight arms.
+    cues:
+      - Effort in the chest, shoulders, and backs of the arms.
+    mistakes:
+      - Hips sagging or piking.
+      - Only going partway down.
+    easier: incline-push-up
+    harder: slow-push-up
+    image: [exercises/push-up-1.svg, exercises/push-up-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [kotarsky-2018, calatayud-2015]
+
+  - id: slow-push-up
+    name: Slow-lowering push-up
+    kind: strength
+    muscle_groups: [chest, triceps, shoulders_front]
+    equipment: [none]
+    dose: 6–10 reps (3–4 s down)
+    est_seconds: 50
+    sides: one
+    steps:
+      - Start in a high plank with your hands slightly wider than your shoulders.
+      - Lower your chest for a slow count of 3–4 seconds.
+      - Pause for 1 second just above the floor.
+      - Push back up at normal speed.
+    cues:
+      - Effort in the chest and arms that builds through the slow lowering.
+    mistakes:
+      - Speeding up as you get tired.
+      - Hips sagging.
+    easier: push-up
+    harder: feet-elevated-push-up
+    image: [exercises/slow-push-up-1.svg, exercises/slow-push-up-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [kotarsky-2018]
+
+  - id: feet-elevated-push-up
+    name: Feet-elevated push-up
+    kind: strength
+    muscle_groups: [chest, triceps, shoulders_front]
+    equipment: [chair]
+    dose: 6–10 reps
+    est_seconds: 40
+    sides: one
+    steps:
+      - Put your feet on a sturdy chair or step and your hands on the floor, slightly wider than your shoulders.
+      - Keep your body in a straight line from head to heels.
+      - Lower your chest toward the floor, elbows about 45° from your body.
+      - Push back up to straight arms.
+    cues:
+      - Strong effort in the upper chest, shoulders, and backs of the arms.
+    mistakes:
+      - Piking your hips up.
+      - Letting your head drop first.
+    easier: slow-push-up
+    image: [exercises/feet-elevated-push-up-1.svg, exercises/feet-elevated-push-up-2.svg]
+    image_credit: Original SVG illustration (CC0 1.0)
+    sources: [kotarsky-2018]

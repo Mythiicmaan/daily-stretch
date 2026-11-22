@@ -1,0 +1,151 @@
+# The daily routine: sections, progression slots, and default schedule.
+# Exercise details live in exercises.yaml; see docs/GUIDE.md for the reasoning.
+#
+# Section items are either {exercise: <id>} (always that exercise) or {slot: <id>} (the
+# user's current rung on that slot's ladder). Options per item:
+#   optional: true   - shown as optional; skipping it never matters
+#   once: true       - in multi-round sections, only in the first round
+# Sections with rounds > 1 repeat their items as a circuit.
+
+estimate:
+  # Rough allowance for reading the screen and getting into position for a new exercise...
+  transition_seconds: 8
+  # ...and for switching sides or starting the next set of the same exercise.
+  switch_seconds: 4
+  # Used when an exercise has neither hold_seconds nor est_seconds.
+  default_step_seconds: 40
+
+sections:
+  - id: A1
+    group: A
+    name: Lower body
+    blurb: Calves, quads, hamstrings, inner thighs, and feet.
+    schedule: daily
+    counts_for_streak: true
+    items:
+      - {exercise: march-warm-up, optional: true}
+      - {exercise: calf-wall-straight}
+      - {exercise: calf-wall-bent}
+      - {exercise: standing-quad}
+      - {exercise: lying-hamstring}
+      - {exercise: butterfly}
+      - {exercise: kneeling-toe}
+
+  - id: A2
+    group: A
+    name: Hips & back
+    blurb: Hip flexors, glutes, deep hip rotators, outer hip, lower back, and trunk.
+    schedule: daily
+    counts_for_streak: true
+    items:
+      - {exercise: march-warm-up, optional: true}
+      - {exercise: half-kneeling-hip-flexor}
+      - {exercise: sphinx}
+      - {exercise: childs-pose}
+      - {exercise: figure-four}
+      - {exercise: lying-outer-hip}
+      - {exercise: supine-twist}
+
+  - id: A3
+    group: A
+    name: Upper body & neck
+    blurb: Chest, shoulders, upper back, arms, wrists, and neck.
+    schedule: daily
+    counts_for_streak: true
+    items:
+      - {exercise: march-warm-up, optional: true}
+      - {exercise: doorway-chest}
+      - {exercise: cross-body-shoulder}
+      - {exercise: overhead-triceps}
+      - {exercise: upper-back-round}
+      - {exercise: wrist-flexor}
+      - {exercise: wrist-extensor}
+      - {exercise: upper-trap-neck}
+
+  - id: B
+    group: B
+    name: Deep-squat practice
+    blurb: Ankle and hip prep, then time in a deep squat at your current level.
+    schedule: daily
+    counts_for_streak: false
+    items:
+      - {exercise: ankle-rocks}
+      - {exercise: adductor-rock-back}
+      - {slot: deep-squat}
+
+  - id: C
+    group: C
+    name: Strength
+    blurb: A 2-round circuit. Go from one exercise to the next; rest about a minute between rounds.
+    schedule: strength_days
+    counts_for_streak: false
+    rounds: 2
+    items:
+      - {exercise: dynamic-warm-up, once: true}
+      - {slot: squat}
+      - {slot: row}
+      - {slot: hinge}
+      - {slot: upper-back}
+      - {slot: core-front}
+      - {slot: core-side}
+      - {slot: push, optional: true}
+
+  - id: D
+    group: D
+    name: Desk snack
+    blurb: A 2–3 minute break from sitting. Optional, any time.
+    schedule: anytime
+    counts_for_streak: false
+    items:
+      - {exercise: standing-hip-flexor}
+      - {exercise: seated-thoracic-extension}
+      - {exercise: chin-tuck}
+      - {exercise: levator-neck}
+
+slots:
+  - id: deep-squat
+    name: Deep-squat hold
+    ladder: [squat-hold-supported, squat-hold-heels-raised, squat-hold-short, squat-hold-long, resting-squat]
+    start: squat-hold-supported
+  - id: squat
+    name: Squat
+    ladder: [sit-to-stand, bodyweight-squat, split-squat, rfe-split-squat]
+    start: bodyweight-squat
+  - id: hinge
+    name: Hip hinge
+    ladder: [glute-bridge, hip-thrust, single-leg-glute-bridge, single-leg-hip-thrust]
+    start: glute-bridge
+  - id: row
+    name: Row
+    ladder: [doorframe-row, band-seated-row, band-standing-row, band-single-arm-row]
+    start: band-seated-row
+  - id: upper-back
+    name: Upper back
+    ladder: [wall-slide, band-pull-apart, band-face-pull]
+    start: band-pull-apart
+  - id: core-front
+    name: Core (front)
+    ladder: [bird-dog, dead-bug, forearm-plank, plank-shoulder-taps]
+    start: dead-bug
+  - id: core-side
+    name: Core (side)
+    ladder: [side-plank-knees, side-plank, side-plank-leg-lift]
+    start: side-plank-knees
+  - id: push
+    name: Push (optional)
+    ladder: [wall-push-up, incline-push-up, push-up, slow-push-up, feet-elevated-push-up]
+    start: incline-push-up
+
+progression:
+  # Two "Too easy" ratings in a row on your current rung suggest moving up one rung.
+  too_easy_to_step_up: 2
+  # One "Too hard" suggests moving down one rung.
+  too_hard_to_step_down: 1
+
+defaults:
+  strength_days: [mon, wed, fri]
+  units: metric
+  reminders:
+    - {time: "09:30", sections: [A1], message: "Start your day: section A1"}
+    - {time: "12:30", sections: [A2, B], message: "Lunch break: A2 + squat practice"}
+    - {time: "15:30", sections: [A3, C], message: "Afternoon reset: A3"}

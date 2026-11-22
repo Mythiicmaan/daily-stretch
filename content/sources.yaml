@@ -1,0 +1,50 @@
+# Citation keys used by exercises.yaml. Each key is also an anchor in docs/GUIDE.md (#key),
+# where the full reference lives. A test checks the two stay in sync.
+acsm-2009: ACSM 2009
+afonso-2021: Afonso 2021
+alizadeh-2023: Alizadeh 2023
+andersen-2008: Andersen 2008
+bandy-1994: Bandy 1994
+bandy-1997: Bandy 1997
+behm-2016: Behm 2016
+behm-chaouachi-2011: Behm & Chaouachi 2011
+borstad-2006: Borstad 2006
+bull-2020: Bull 2020
+calatayud-2015: Calatayud 2015
+chen-2018: Chen 2018
+decoster-2005: Decoster 2005
+dunstan-2012: Dunstan 2012
+ekstrom-2007: Ekstrom 2007
+endo-2020: Endo 2020
+feland-2001: Feland 2001
+freitas-2018: Freitas 2018
+garber-2011: Garber 2011
+grgic-2018: Grgic 2018
+harvard-health-2024: Harvard Health 2024
+hemmerich-2006: Hemmerich 2006
+janwantanakul-2008: Janwantanakul 2008
+kim-2015: Kim 2015
+konrad-2022: Konrad 2022
+konrad-2024: Konrad 2024
+kotarsky-2018: Kotarsky 2018
+lauersen-2014: Lauersen 2014
+lopes-2019: Lopes 2019
+louw-2017: Louw 2017
+macrum-2012: Macrum 2012
+mcclure-2007: McClure 2007
+mcgill-2009: McGill 2009
+medeiros-2018: Medeiros 2018
+nhs-2023: NHS 2023
+opplert-2018: Opplert 2018
+piercy-2018: Piercy 2018
+powden-2015: Powden 2015
+radford-2006: Radford 2006
+schoenfeld-2016: Schoenfeld 2016
+small-2008: Small 2008
+thomas-2018: Thomas 2018
+tunwattanapong-2016: Tunwattanapong 2016
+warneke-2025: Warneke 2025
+weppler-2010: Weppler 2010
+wiewelhove-2019: Wiewelhove 2019
+wilke-2020: Wilke 2020
+winters-2004: Winters 2004
