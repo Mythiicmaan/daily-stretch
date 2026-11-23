@@ -139,7 +139,7 @@ def chair_front(seat=SEAT, half=26):
 
 
 def backdrop(x0, x1, top):
-    return lambda cam, K: [rect(cam, x0, 0, x1, top, "#e7ebf0", 0.05, rx=2)]
+    return lambda cam, K: [rect(cam, x0, 0, x1, top, "#e6e9dc", 0.05, rx=2)]
 
 
 def anchor_dot(p):
@@ -151,7 +151,7 @@ def fingers_up(side="n"):
 
     def f(cam, K):
         tip = K["J"][f"hand_{side}"]
-        return [seg(cam, tip, add(tip, 115, 5), 5, "#33507a", 3.3)]
+        return [seg(cam, tip, add(tip, 115, 5), 5, "#262a2f", 3.3)]
 
     return f
 

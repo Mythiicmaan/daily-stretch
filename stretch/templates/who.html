@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Who's stretching? · Daily Stretch{% endblock %}
+{% block main %}
+<div class="gate">
+  <img src="/icons/icon-192.png" width="64" height="64" alt="" class="gate-icon">
+  <h1>Who's stretching?</h1>
+  <div class="people">
+    {% for p in people %}
+    <form method="post" action="/who/{{ p.id }}">
+      <button class="person">
+        <span class="person-initial" aria-hidden="true">{{ p.name[:1]|upper }}</span>
+        <span class="person-name">{{ p.name }}</span>
+        {% if p.id not in trusted %}<span class="person-note">PIN needed on this device</span>{% endif %}
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_macros.html" import frames, sources as source_list %}
 {% block title %}{{ ex.name }} · Daily Stretch{% endblock %}
+{% block bar_title %}Exercise{% endblock %}
 {% block main %}
 <p class="crumbs"><a href="/library">‹ Library</a></p>
 {{ frames(ex, 'big') }}

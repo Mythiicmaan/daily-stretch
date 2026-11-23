@@ -5,7 +5,7 @@
       "name": "daily-stretch (sample data)",
       "runtimeExecutable": ".venv/Scripts/python.exe",
       "runtimeArgs": ["scripts/run_dev.py"],
-      "port": 8767
+      "port": 8768
     }
   ]
 }

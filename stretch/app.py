@@ -10,12 +10,12 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import __version__
-from .auth import GuardMiddleware, LoginLimiter
+from .auth import LoginLimiter
 from .clock import Clock
 from .config import STATIC_DIR, TEMPLATES_DIR, Config, load_config
 from .content import Content, get_content
 from .db import make_engine, make_sessionmaker, migrate
-from .prefs import load_prefs
+from .guard import GuardMiddleware
 from .web import router
 
 
@@ -47,18 +47,12 @@ def create_app(
     st.static_version = static_version()
     st.templates.env.globals["static_v"] = st.static_version
 
-    def pin_required() -> bool:
-        with st.sessionmaker() as s:
-            return bool(load_prefs(s, st.content).pin_hash)
-
-    st.pin_required = pin_required
-
     app.add_middleware(GuardMiddleware)
     app.add_middleware(
         SessionMiddleware,
         secret_key=cfg.session_secret,
         session_cookie="stretch_session",
-        max_age=60 * 60 * 24 * 90,
+        max_age=60 * 60 * 24 * 365,  # a device stays signed in for a year
         same_site="lax",
         https_only=False,  # the desktop uses http://localhost; the phone reaches it over HTTPS
     )

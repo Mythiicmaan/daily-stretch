@@ -1,7 +1,7 @@
 """App icons, drawn in pure Python at runtime.
 
 The repo allows no binary files except licensed exercise images, so the PNG icons that iOS
-and the web app manifest need are rendered on demand (a white stretching figure on teal)
+and the web app manifest need are rendered on demand (a lime stretching figure on charcoal)
 and cached in memory.
 """
 
@@ -12,8 +12,8 @@ import struct
 import zlib
 from functools import lru_cache
 
-BG = (22, 156, 138)
-FG = (255, 255, 255)
+BG = (20, 20, 20)
+FG = (182, 242, 58)
 
 # Shapes in a unit square: capsules (x0, y0, x1, y1, radius) and the head circle.
 CAPSULES = [

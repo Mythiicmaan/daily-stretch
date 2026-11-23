@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Settings · Daily Stretch{% endblock %}
+{% block bar_title %}Settings{% endblock %}
 {% block main %}
-<header class="top"><div><h1>Settings</h1></div></header>
+<h1>Settings</h1>
 {% if saved %}<p class="flash ok" role="status">Saved.</p>{% endif %}
 {% if error == 'pin-current' %}<p class="flash err" role="alert">The current PIN didn't match.</p>{% endif %}
 {% if error == 'pin-new' %}<p class="flash err" role="alert">A new PIN must be 4–8 digits, typed the same twice.</p>{% endif %}
+{% if error == 'name' %}<p class="flash err" role="alert">A name needs 1–40 characters.</p>{% endif %}
+{% if error == 'person' %}<p class="flash err" role="alert">Couldn't add or update that person. Names must be unique and PINs 4–8 digits.</p>{% endif %}
 
 <form method="post" action="/settings" class="settings">
   <section class="card">
@@ -69,23 +72,54 @@
 </form>
 
 <section class="card">
-  <h2>PIN</h2>
-  {% if prefs.pin_hash %}
-  <p class="muted">A PIN is set. You'll be asked for it on new devices.</p>
-  {% else %}
-  <p class="muted">No PIN yet. The app is only reachable on this PC and your private network, but a PIN adds a lock in case someone else picks up your phone.</p>
-  {% endif %}
-  <form method="post" action="/settings/pin" class="pin-form">
-    {% if prefs.pin_hash %}<label class="field">Current PIN <input type="password" name="current" inputmode="numeric" autocomplete="current-password" maxlength="8"></label>{% endif %}
-    <label class="field">New PIN (4–8 digits) <input type="password" name="new" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="[0-9]{4,8}"></label>
-    <label class="field">Repeat new PIN <input type="password" name="confirm" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="[0-9]{4,8}"></label>
-    <div class="row">
-      <button class="btn small primary">{{ 'Change PIN' if prefs.pin_hash else 'Set PIN' }}</button>
-      {% if prefs.pin_hash %}<button class="btn small" name="remove" value="1" formnovalidate>Remove PIN</button>{% endif %}
-    </div>
+  <h2>You</h2>
+  <form method="post" action="/settings/name" class="row-form">
+    <label class="field">Name <input type="text" name="name" maxlength="40" value="{{ profile.name }}" required></label>
+    <button class="btn small">Rename</button>
   </form>
-  {% if prefs.pin_hash %}<form method="post" action="/logout"><button class="btn small ghost">Sign out on this device</button></form>{% endif %}
+  <h3>Change your PIN</h3>
+  <form method="post" action="/settings/pin">
+    <label class="field">Current PIN <input type="password" name="current_pin" inputmode="numeric" autocomplete="current-password" maxlength="8" required></label>
+    <label class="field">New PIN (4–8 digits) <input type="password" name="new" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="[0-9]{4,8}" required></label>
+    <label class="field">Repeat new PIN <input type="password" name="confirm" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="[0-9]{4,8}" required></label>
+    <button class="btn small primary">Change PIN</button>
+  </form>
+  <div class="row spaced">
+    <a class="btn small" href="/who">Switch profile</a>
+    <form method="post" action="/signout"><button class="btn small ghost">Sign out on this device</button></form>
+  </div>
+  <p class="muted">Signing out means your PIN is needed again on this device.</p>
 </section>
+
+{% if people %}
+<section class="card">
+  <h2>People</h2>
+  <p class="muted">Only you (the owner) see this. Each person's progress is private to them.</p>
+  <ul class="people-list">
+    {% for p in people %}
+    <li>
+      <span class="person-initial sm" aria-hidden="true">{{ p.name[:1]|upper }}</span>
+      <span class="grow">{{ p.name }}{% if p.is_admin %} <small class="muted">(owner)</small>{% endif %}</span>
+      {% if p.id != profile.id %}
+      <details class="reset">
+        <summary>Reset PIN</summary>
+        <form method="post" action="/settings/people/{{ p.id }}/pin" class="row-form">
+          <label class="field">New PIN <input type="password" name="pin" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="[0-9]{4,8}" required></label>
+          <button class="btn small">Set</button>
+        </form>
+      </details>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <h3>Add a person</h3>
+  <form method="post" action="/settings/people/add">
+    <label class="field">Name <input type="text" name="name" maxlength="40" required></label>
+    <label class="field">Starting PIN (4–8 digits, they can change it) <input type="password" name="pin" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="[0-9]{4,8}" required></label>
+    <button class="btn small primary">Add</button>
+  </form>
+</section>
+{% endif %}
 
 <section class="card">
   <h2>Backups</h2>

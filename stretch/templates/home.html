@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Daily Stretch{% endblock %}
+{% block main %}
+<header class="hello">
+  <div>
+    <p class="eyebrow">{{ day.strftime('%A %b') }} {{ day.day }}</p>
+    <h1>Hi, {{ profile.name }}</h1>
+  </div>
+  <a href="/who" class="me big" aria-label="Signed in as {{ profile.name }}. Switch profile">{{ profile.name[:1]|upper }}</a>
+</header>
+
+{% if together %}
+<section class="tile together" role="status">
+  <div class="burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="tile-label">Today</p>
+  <p class="together-line">{{ 'You both' if people == 2 else 'Everyone' }} finished today!</p>
+</section>
+{% endif %}
+
+<div class="tiles-grid">
+  {% if next_id %}
+  {% set nxt = content.sections[next_id] %}
+  <a class="tile hero" href="/play/{{ next_id }}">
+    <span class="tile-label">{{ 'Resume' if (cards|selectattr('section.id', 'equalto', next_id)|first).status.state == 'in_progress' else 'Start' }}</span>
+    <span class="hero-name">{{ next_id }} · {{ nxt.name }}</span>
+    <span class="hero-go" aria-hidden="true">→</span>
+  </a>
+  {% elif a_done %}
+  <div class="tile hero done">
+    <span class="tile-label">Today</span>
+    <span class="hero-name">All done ✓</span>
+  </div>
+  {% endif %}
+
+  <div class="tile stat">
+    <span class="tile-label">Streak</span>
+    <span class="stat-num">{{ streak.current }}</span>
+    <span class="stat-sub">best {{ streak.best }}</span>
+  </div>
+  <a class="tile week" href="/calendar">
+    <span class="tile-label">This week</span>
+    <span class="dots">{% for d in week %}<span class="dot {{ d.state }}{{ ' today' if d.today }}"><b>{{ d.label }}</b></span>{% endfor %}</span>
+    <span class="stat-sub">Calendar →</span>
+  </a>
+
+  {% for c in cards %}
+  {% set s = c.section %}
+  <a class="tile sec {{ c.status.state }}" href="/play/{{ s.id }}{{ '?again=1' if c.status.state == 'done' else '' }}">
+    <span class="sec-top"><span class="sec-id">{{ s.id }}</span>
+      {% if c.status.state == 'done' %}<span class="sec-check" aria-label="done">✓</span>
+      {% elif c.status.state == 'in_progress' %}<span class="sec-prog">{{ c.status.done_steps }}/{{ c.status.total_steps }}</span>{% endif %}
+    </span>
+    <span class="sec-name">{{ s.name }}</span>
+    <span class="stat-sub">~{{ c.minutes }} min{{ ' · again?' if c.status.state == 'done' }}</span>
+    {% if c.status.state == 'in_progress' %}<progress max="{{ c.status.total_steps }}" value="{{ c.status.done_steps }}">{{ c.status.done_steps }} of {{ c.status.total_steps }}</progress>{% endif %}
+  </a>
+  {% endfor %}
+
+  {% if not strength_today and strength %}
+  <a class="tile sec off" href="/play/{{ strength.id }}">
+    <span class="sec-top"><span class="sec-id">{{ strength.id }}</span></span>
+    <span class="sec-name">{{ strength.name }}</span>
+    <span class="stat-sub">Not scheduled today</span>
+  </a>
+  {% endif %}
+
+  {% if suggestions %}
+  <section class="tile wide nudge">
+    <p class="tile-label">Ready to progress?</p>
+    {% for sug in suggestions %}
+    {% set from_ex = content.exercises[sug.from_exercise] %}{% set to_ex = content.exercises[sug.to_exercise] %}
+    <div class="nudge-item">
+      {% if sug.direction == 'up' %}
+      <p><strong>{{ from_ex.name }}</strong> felt too easy twice in a row. Try <a href="/exercise/{{ to_ex.id }}">{{ to_ex.name }}</a>?</p>
+      {% else %}
+      <p><strong>{{ from_ex.name }}</strong> felt too hard. Step down to <a href="/exercise/{{ to_ex.id }}">{{ to_ex.name }}</a> for now?</p>
+      {% endif %}
+      <div class="row">
+        <form method="post" action="/suggestion/{{ sug.slot_id }}/accept"><button class="btn small primary">{{ 'Move up' if sug.direction == 'up' else 'Step down' }}</button></form>
+        <form method="post" action="/suggestion/{{ sug.slot_id }}/dismiss"><button class="btn small">Not yet</button></form>
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if snack %}
+  <a class="tile link" href="/play/{{ snack.id }}">
+    <span class="tile-icon" aria-hidden="true">☕</span>
+    <span class="sec-name">Desk snack</span>
+    <span class="stat-sub">~{{ snack_minutes }} min · optional</span>
+  </a>
+  {% endif %}
+  <a class="tile link" href="/library">
+    <span class="tile-icon" aria-hidden="true">▤</span>
+    <span class="sec-name">Library</span>
+    <span class="stat-sub">{{ content.exercises|length }} moves</span>
+  </a>
+  <a class="tile link" href="/guide">
+    <span class="tile-icon" aria-hidden="true">✎</span>
+    <span class="sec-name">The why</span>
+    <span class="stat-sub">Guide &amp; sources</span>
+  </a>
+  <a class="tile link" href="/settings">
+    <span class="tile-icon" aria-hidden="true">⚙</span>
+    <span class="sec-name">Settings</span>
+    <span class="stat-sub">Days, levels, PIN</span>
+  </a>
+</div>
+<p class="hint">Your streak counts a day when A1, A2 and A3 are all done, in one go or spread through the day.</p>
+{% endblock %}

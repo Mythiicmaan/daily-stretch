@@ -54,16 +54,18 @@ def section_for(content: Content, section_id: str) -> Section:
     return content.sections[section_id]
 
 
-def logs_for_day(db: Session, day: date, section_id: str | None = None) -> list[SessionLog]:
-    q = select(SessionLog).where(SessionLog.day == day)
+def logs_for_day(
+    db: Session, profile_id: int, day: date, section_id: str | None = None
+) -> list[SessionLog]:
+    q = select(SessionLog).where(SessionLog.profile_id == profile_id, SessionLog.day == day)
     if section_id:
         q = q.where(SessionLog.section_id == section_id)
     return list(db.scalars(q.order_by(SessionLog.id)))
 
 
-def open_log(db: Session, day: date, section_id: str) -> SessionLog | None:
+def open_log(db: Session, profile_id: int, day: date, section_id: str) -> SessionLog | None:
     """The latest unfinished run of a section today, if any."""
-    for log in reversed(logs_for_day(db, day, section_id)):
+    for log in reversed(logs_for_day(db, profile_id, day, section_id)):
         if log.completed_at is None:
             return log
     return None
@@ -73,6 +75,7 @@ def start_or_resume(
     db: Session,
     clock: Clock,
     content: Content,
+    profile_id: int,
     section_id: str,
     levels: dict[str, str],
     *,
@@ -85,13 +88,20 @@ def start_or_resume(
     """
     day = clock.today()
     if not again:
-        existing = open_log(db, day, section_id)
+        existing = open_log(db, profile_id, day, section_id)
         if existing is not None:
             return existing
     section = section_for(content, section_id)
     steps = build_steps(content, section, levels)
     now = clock.utcnow()
-    log = SessionLog(day=day, section_id=section_id, started_at=now, updated_at=now, position=0)
+    log = SessionLog(
+        profile_id=profile_id,
+        day=day,
+        section_id=section_id,
+        started_at=now,
+        updated_at=now,
+        position=0,
+    )
     log.steps = [s.to_dict() for s in steps]
     log.states = [None] * len(steps)
     db.add(log)
@@ -174,9 +184,11 @@ def swap_current(log: SessionLog, clock: Clock, content: Content, direction: str
     return target
 
 
-def status_for_day(db: Session, content: Content, day: date) -> dict[str, SectionStatus]:
+def status_for_day(
+    db: Session, content: Content, profile_id: int, day: date
+) -> dict[str, SectionStatus]:
     out: dict[str, SectionStatus] = {}
-    logs = logs_for_day(db, day)
+    logs = logs_for_day(db, profile_id, day)
     for sid in content.sections:
         mine = [lg for lg in logs if lg.section_id == sid]
         done = next((lg for lg in mine if lg.completed_at is not None), None)

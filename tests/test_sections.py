@@ -15,18 +15,19 @@ def ids(sections):
     return [s.id for s in sections]
 
 
-def test_default_strength_days(content, db):
-    prefs = load_prefs(db, content)
+def test_default_strength_days(content, db, alex):
+    prefs = load_prefs(db, content, alex)
     assert prefs.strength_days == ["mon", "wed", "fri"]
     assert ids(sections_for_day(content, prefs, WED)) == ["A1", "A2", "A3", "B", "C"]
     assert ids(sections_for_day(content, prefs, THU)) == ["A1", "A2", "A3", "B"]
 
 
-def test_custom_strength_days(content, db):
-    set_pref(db, "strength_days", ["tue", "thu", "sat"])
-    prefs = load_prefs(db, content)
-    assert "C" in ids(sections_for_day(content, prefs, THU))
-    assert "C" not in ids(sections_for_day(content, prefs, WED))
+def test_custom_strength_days_are_per_profile(content, db, alex, sam):
+    set_pref(db, sam, "strength_days", ["tue", "thu", "sat"])
+    sam_prefs, alex_prefs = load_prefs(db, content, sam), load_prefs(db, content, alex)
+    assert "C" in ids(sections_for_day(content, sam_prefs, THU))
+    assert "C" not in ids(sections_for_day(content, sam_prefs, WED))
+    assert "C" in ids(sections_for_day(content, alex_prefs, WED))
 
 
 def test_desk_snack_is_never_scheduled(content):

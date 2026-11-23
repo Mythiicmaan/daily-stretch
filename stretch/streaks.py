@@ -1,8 +1,9 @@
 """Streak and calendar.
 
-A day counts toward the streak when every streak section (A1, A2, A3) was completed that
-day, in one go or spread across the day. The current streak is still "alive" if today isn't
-finished yet but yesterday was.
+A day counts toward someone's streak when every streak section (A1, A2, A3) was completed
+that day, in one go or spread across the day. The current streak is still "alive" if today
+isn't finished yet but yesterday was. Each profile's streak is private; the only shared
+signal is whether *everyone* finished today.
 """
 
 from __future__ import annotations
@@ -15,14 +16,16 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .content import Content
-from .models import SessionLog
+from .models import Profile, SessionLog
 from .prefs import Prefs
 
 
 def completed_sections_by_day(
-    db: Session, start: date | None = None, end: date | None = None
+    db: Session, profile_id: int, start: date | None = None, end: date | None = None
 ) -> dict[date, set[str]]:
-    q = select(SessionLog.day, SessionLog.section_id).where(SessionLog.completed_at.is_not(None))
+    q = select(SessionLog.day, SessionLog.section_id).where(
+        SessionLog.profile_id == profile_id, SessionLog.completed_at.is_not(None)
+    )
     if start:
         q = q.where(SessionLog.day >= start)
     if end:
@@ -33,9 +36,9 @@ def completed_sections_by_day(
     return out
 
 
-def streak_days(db: Session, content: Content) -> list[date]:
+def streak_days(db: Session, content: Content, profile_id: int) -> list[date]:
     need = set(content.streak_sections)
-    by_day = completed_sections_by_day(db)
+    by_day = completed_sections_by_day(db, profile_id)
     return sorted(d for d, secs in by_day.items() if need <= secs)
 
 
@@ -63,8 +66,20 @@ def compute_streak(days: list[date], today: date) -> Streak:
     return Streak(current=current, best=max(best, current), today_counts=today_counts)
 
 
-def get_streak(db: Session, content: Content, today: date) -> Streak:
-    return compute_streak(streak_days(db, content), today)
+def get_streak(db: Session, content: Content, profile_id: int, today: date) -> Streak:
+    return compute_streak(streak_days(db, content, profile_id), today)
+
+
+def everyone_done(db: Session, content: Content, day: date) -> tuple[int, bool]:
+    """(number of profiles, whether every one of them finished section A on ``day``).
+
+    This is the only cross-profile signal the app shows: no names, no streaks."""
+    ids = list(db.scalars(select(Profile.id)))
+    need = set(content.streak_sections)
+    if not ids:
+        return 0, False
+    done = all(need <= completed_sections_by_day(db, pid, day, day).get(day, set()) for pid in ids)
+    return len(ids), done
 
 
 @dataclass
@@ -78,12 +93,18 @@ class CalendarDay:
 
 
 def month_grid(
-    db: Session, content: Content, prefs: Prefs, year: int, month: int, today: date
+    db: Session,
+    content: Content,
+    prefs: Prefs,
+    profile_id: int,
+    year: int,
+    month: int,
+    today: date,
 ) -> list[list[CalendarDay]]:
     """Weeks (Monday first) covering the month, each day with its status."""
     cal = _cal.Calendar(firstweekday=0)
     weeks = cal.monthdatescalendar(year, month)
-    by_day = completed_sections_by_day(db, weeks[0][0], weeks[-1][-1])
+    by_day = completed_sections_by_day(db, profile_id, weeks[0][0], weeks[-1][-1])
     need = set(content.streak_sections)
     routine = set(content.sections) - {s.id for s in content.sections.values() if s.group == "D"}
     strength_ids = {s.id for s in content.sections.values() if s.schedule == "strength_days"}

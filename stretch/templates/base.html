@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#169c8a">
+<meta name="theme-color" content="#F7F8F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stretch">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false}'>
 <title>{% block title %}Daily Stretch{% endblock %}</title>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -18,22 +19,21 @@
 <script src="/static/js/app.js?v={{ static_v }}" defer></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
+{% if nav not in ('home', 'bare', 'play') %}
+<header class="bar">
+  <a href="/" class="bar-home" aria-label="Home"><span aria-hidden="true">‹</span> Home</a>
+  <span class="bar-title">{% block bar_title %}{% endblock %}</span>
+  {% if profile %}<a href="/who" class="me" aria-label="Signed in as {{ profile.name }}. Switch profile">{{ profile.name[:1]|upper }}</a>{% endif %}
+</header>
+{% endif %}
 <main class="wrap">
 {% block main %}{% endblock %}
-{% if nav != 'play' %}
+{% if nav not in ('play', 'bare') %}
 <footer class="disclaimer">
   General fitness information, not medical advice. Stop if you feel sharp pain.
   <a href="/guide">Why this routine &amp; sources</a>
 </footer>
 {% endif %}
 </main>
-{% if nav != 'play' %}
-<nav class="tabs" aria-label="Main">
-  <a href="/" class="{{ 'on' if nav == 'today' }}"><span class="ico" aria-hidden="true">☀</span>Today</a>
-  <a href="/library" class="{{ 'on' if nav == 'library' }}"><span class="ico" aria-hidden="true">☰</span>Library</a>
-  <a href="/calendar" class="{{ 'on' if nav == 'calendar' }}"><span class="ico" aria-hidden="true">▦</span>Calendar</a>
-  <a href="/settings" class="{{ 'on' if nav == 'settings' }}"><span class="ico" aria-hidden="true">⚙</span>Settings</a>
-</nav>
-{% endif %}
 </body>
 </html>

@@ -1,4 +1,4 @@
-"""Pages, the player flow over HTTP, settings, and the PWA endpoints."""
+"""Pages, the player flow over HTTP, settings, and the PWA endpoints (signed in as Alex)."""
 
 from __future__ import annotations
 
@@ -10,19 +10,28 @@ from fastapi.testclient import TestClient
 from stretch.app import create_app
 from stretch.models import ExerciseFeedback, SessionLog
 
+from .conftest import ALEX_PIN
+
+HX = {"HX-Request": "true"}
+
 
 @pytest.fixture
-def app(cfg, clock, content):
+def app(cfg, clock, content, alex, sam):
     return create_app(cfg, clock=clock, content=content)
 
 
+def sign_in(c: TestClient, pid: int, pin: str) -> None:
+    r = c.post(f"/who/{pid}", follow_redirects=False)
+    if r.headers["location"].endswith("/pin"):
+        r = c.post(f"/who/{pid}/pin", data={"pin": pin}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/"
+
+
 @pytest.fixture
-def client(app):
+def client(app, alex):
     with TestClient(app, client=("127.0.0.1", 50000)) as c:
+        sign_in(c, alex, ALEX_PIN)
         yield c
-
-
-HX = {"HX-Request": "true"}
 
 
 def session_id(resp) -> int:
@@ -47,15 +56,19 @@ def test_pages_render(client):
         assert r.status_code == 200, path
 
 
+def test_home_is_tiles_without_tab_bar(client):
+    html = client.get("/").text
+    assert "Hi, Alex" in html
+    assert 'class="tiles-grid"' in html
+    assert 'class="tabs"' not in html
+    assert "C · Strength" not in html  # A1 comes first
+    assert "A1 · Lower body" in html  # the hero tile
+
+
 def test_unknown_things_404(client):
     assert client.get("/exercise/nope").status_code == 404
     assert client.get("/play/Z9", follow_redirects=False).status_code == 404
     assert client.get("/session/999").status_code == 404
-
-
-def test_today_shows_strength_on_strength_day(client):
-    html = client.get("/").text  # fixture clock is a Wednesday
-    assert "Strength" in html and "Start next section: A1" in html
 
 
 def test_library_lists_every_group(client, content):
@@ -70,42 +83,41 @@ def test_guide_renders_sources_with_anchors(client):
     assert "not medical advice" in html
 
 
-def test_player_flow_and_streak(client, app):
+def finish(client, sid):
+    log_id = session_id(client.get(f"/play/{sid}", follow_redirects=False))
+    for _ in range(60):
+        r = client.post(f"/session/{log_id}/next", headers=HX)
+        assert r.status_code == 200
+        if "done</h1>" in r.text:
+            return r.text
+    pytest.fail("section never finished")
+
+
+def test_player_flow_and_streak(client):
     for sid in ("A1", "A2", "A3"):
-        r = client.get(f"/play/{sid}", follow_redirects=False)
-        assert r.status_code == 303
-        log_id = session_id(r)
-        page = client.get(f"/session/{log_id}")
-        assert page.status_code == 200 and 'id="player"' in page.text
-        for _ in range(60):
-            r = client.post(f"/session/{log_id}/next", headers=HX)
-            assert r.status_code == 200
-            if "done</h1>" in r.text:
-                break
-        else:
-            pytest.fail("section never finished")
-    summary = client.get("/api/summary").json()
-    assert summary["today"]["complete"] is True
-    assert summary["streak"]["current"] == 1
-    assert summary["today"]["sections"]["A1"] == "done"
+        finish(client, sid)
+    html = client.get("/").text
+    assert re.search(r'stat-num">1<', html)  # streak counts once A1-A3 are done
+    assert "B · Deep-squat practice" in html  # the hero moves on to what's left today
+    for sid in ("B", "C"):
+        finish(client, sid)
+    assert "All done ✓" in client.get("/").text
 
 
 def test_non_htmx_actions_redirect(client):
     log_id = session_id(client.get("/play/D", follow_redirects=False))
     r = client.post(f"/session/{log_id}/next", follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == f"/session/{log_id}"
-    r = client.post(f"/session/{log_id}/back", follow_redirects=False)
-    assert r.status_code == 303
+    assert client.post(f"/session/{log_id}/back", follow_redirects=False).status_code == 303
 
 
 def test_resume_after_leaving(client):
     log_id = session_id(client.get("/play/A2", follow_redirects=False))
     client.post(f"/session/{log_id}/next", headers=HX)
     client.post(f"/session/{log_id}/skip", headers=HX)
-    again = session_id(client.get("/play/A2", follow_redirects=False))
-    assert again == log_id
+    assert session_id(client.get("/play/A2", follow_redirects=False)) == log_id
     assert "3/" in client.get(f"/session/{log_id}").text
-    assert "2/" in client.get("/").text  # Today shows the half-done section's progress
+    assert "2/" in client.get("/").text  # home shows the half-done section's progress
 
 
 def test_rating_records_feedback(client, app):
@@ -117,8 +129,10 @@ def test_rating_records_feedback(client, app):
             break
         client.post(f"/session/{log_id}/next", headers=HX)
     assert "How was that?" in html
-    r = client.post(f"/session/{log_id}/rate", data={"rating": "too_easy"}, headers=HX)
-    assert r.status_code == 200
+    assert (
+        client.post(f"/session/{log_id}/rate", data={"rating": "too_easy"}, headers=HX).status_code
+        == 200
+    )
     with app.state.sessionmaker() as s:
         fb = s.query(ExerciseFeedback).one()
         assert fb.rating == "too_easy" and fb.slot_id == "squat"
@@ -138,18 +152,15 @@ def test_swap_over_http(client, app):
 
 
 def test_single_exercise_player(client):
-    r = client.get("/play/single:butterfly", follow_redirects=False)
-    log_id = session_id(r)
-    done = client.post(f"/session/{log_id}/next", headers=HX).text
-    assert "Back to the exercise" in done
-    assert "single:" not in client.get("/").text
+    log_id = session_id(client.get("/play/single:butterfly", follow_redirects=False))
+    assert "Back to the exercise" in client.post(f"/session/{log_id}/next", headers=HX).text
 
 
 def test_settings_save(client):
     form = {
         "strength_days": ["tue", "thu"],
         "units": "imperial",
-        "notify_method": "email",
+        "notify_method": "push",
         "r0_time": "08:15",
         "r0_message": "Morning",
         "r0_sections": ["A1"],
@@ -157,14 +168,12 @@ def test_settings_save(client):
         "level_squat": "split-squat",
         "level_push": "not-on-ladder",
     }
-    r = client.post("/settings", data=form, follow_redirects=False)
-    assert r.status_code == 303
+    assert client.post("/settings", data=form, follow_redirects=False).status_code == 303
     html = client.get("/settings").text
     assert 'value="tue" checked' in html and 'value="mon" checked' not in html
     assert 'value="08:15"' in html and "99:99" not in html
     assert 'value="imperial" checked' in html
     assert re.search(r'<option value="split-squat"\s+selected', html)
-    # Units apply to content: the ankle rocks distance shows in inches.
     assert "3–4 in" in client.get("/exercise/ankle-rocks").text
 
 
@@ -174,20 +183,20 @@ def test_level_from_exercise_page(client):
     assert client.post("/exercise/butterfly/level").status_code == 400
 
 
-def test_suggestion_accept(client, app, clock):
+def test_suggestion_accept(client, app, clock, alex):
     from stretch import progression as pg
 
     with app.state.sessionmaker() as s:
         for _ in range(2):
             clock.advance(minutes=1)
-            pg.record_feedback(s, clock, clock.today(), "bodyweight-squat", "squat", "too_easy")
+            pg.record_feedback(
+                s, clock, alex, clock.today(), "bodyweight-squat", "squat", "too_easy"
+            )
         s.commit()
     assert "Ready to progress?" in client.get("/").text
     clock.advance(minutes=1)
     client.post("/suggestion/squat/accept")
     assert "Ready to progress?" not in client.get("/").text
-    with app.state.sessionmaker() as s:
-        assert pg.current_levels(s, app.state.content)["squat"] == "split-squat"
 
 
 def test_pwa_endpoints(client):

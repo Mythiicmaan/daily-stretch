@@ -51,14 +51,14 @@ FRONT = {"shoulder_half": 15, "hip_half": 9}
 ANKLE_H = 3.6  # ankle height above the floor when the foot is flat
 HALO = 3.2  # width of the background outline around limbs
 
-NEAR = "#33507a"
-FAR = "#9fb6d6"
+NEAR = "#262a2f"
+FAR = "#aab0a4"
 HL = "#e8643c"
-ARROW = "#169c8a"
+ARROW = "#3e7a00"
 PROP = "#cdd2d9"
 PROP_DARK = "#a9b0ba"
 BAND = "#e3b23c"
-BG = "#f5f7fa"
+BG = "#f7f8f2"
 FLOOR = "#aab1bb"
 
 W, H = 320, 240
@@ -642,7 +642,7 @@ def couch(x_front, seat=44, depth=60, facing=1, z=0.3):
 
 def mat(x0, x1, y0, y1):
     """Top-view floor mat behind a lying figure."""
-    return lambda cam, K: [rect(cam, x0, y0, x1, y1, "#e4e8ee", 0, stroke=PROP, rx=6)]
+    return lambda cam, K: [rect(cam, x0, y0, x1, y1, "#e6e9dc", 0, stroke=PROP, rx=6)]
 
 
 def towel(x0, x1, h=3):
@@ -652,13 +652,13 @@ def towel(x0, x1, h=3):
 def roller(joint, dx=0, dy=0, r=7.5, z=0.5):
     def f(cam, K):
         c = resolve(K, (joint, dx, dy))
-        return [circle(cam, c, r, "#7fb3a6", z, stroke="#5f9488")]
+        return [circle(cam, c, r, "#a8d45a", z, stroke="#6f9a2a")]
 
     return f
 
 
 def roller_at(x, r=7.5, z=0.5):
-    return lambda cam, K: [circle(cam, (x, r), r, "#7fb3a6", z, stroke="#5f9488")]
+    return lambda cam, K: [circle(cam, (x, r), r, "#a8d45a", z, stroke="#6f9a2a")]
 
 
 def band(*points, z=4.5, dash=None):

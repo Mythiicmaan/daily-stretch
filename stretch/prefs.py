@@ -1,4 +1,4 @@
-"""User preferences stored in the ``setting`` table, with defaults from routines.yaml."""
+"""Per-profile preferences stored in the ``setting`` table, with defaults from routines.yaml."""
 
 from __future__ import annotations
 
@@ -21,43 +21,42 @@ class Prefs:
     units: str = "metric"
     notify_method: str = "push"
     reminders: list[dict] = field(default_factory=list)
-    pin_hash: str | None = None
+    email: str = ""
 
     def is_strength_day(self, day: date) -> bool:
         return WEEKDAYS[day.weekday()] in self.strength_days
 
 
-def _get(db: Session, key: str, default):
-    row = db.get(Setting, key)
+def _get(db: Session, profile_id: int, key: str, default):
+    row = db.get(Setting, (profile_id, key))
     return json.loads(row.value_json) if row else default
 
 
-def set_pref(db: Session, key: str, value) -> None:
-    row = db.get(Setting, key)
+def set_pref(db: Session, profile_id: int, key: str, value) -> None:
+    row = db.get(Setting, (profile_id, key))
     text = json.dumps(value)
     if row:
         row.value_json = text
     else:
-        db.add(Setting(key=key, value_json=text))
+        db.add(Setting(profile_id=profile_id, key=key, value_json=text))
     db.flush()
 
 
-def load_prefs(db: Session, content: Content) -> Prefs:
+def load_prefs(db: Session, content: Content, profile_id: int) -> Prefs:
     d = content.defaults
     return Prefs(
         strength_days=_get(
-            db, "strength_days", list(d.get("strength_days", ["mon", "wed", "fri"]))
+            db, profile_id, "strength_days", list(d.get("strength_days", ["mon", "wed", "fri"]))
         ),
-        units=_get(db, "units", d.get("units", "metric")),
-        notify_method=_get(db, "notify_method", "push"),
-        reminders=_get(db, "reminders", list(d.get("reminders", []))),
-        pin_hash=_get(db, "pin_hash", None),
+        units=_get(db, profile_id, "units", d.get("units", "metric")),
+        notify_method=_get(db, profile_id, "notify_method", "push"),
+        reminders=_get(db, profile_id, "reminders", list(d.get("reminders", []))),
+        email=_get(db, profile_id, "email", ""),
     )
 
 
 def validate_strength_days(days: list[str]) -> list[str]:
-    clean = [d for d in WEEKDAYS if d in set(days)]
-    return clean
+    return [d for d in WEEKDAYS if d in set(days)]
 
 
 def validate_reminders(items: list[dict]) -> list[dict]:

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Set up · Daily Stretch{% endblock %}
+{% block main %}
+<div class="gate">
+  <img src="/icons/icon-192.png" width="64" height="64" alt="" class="gate-icon">
+  <h1>Welcome</h1>
+  <p class="muted">{% if migrated %}Finish setting up your profile. Your existing progress stays with it.{% else %}Create your profile. You can add other people later in Settings.{% endif %}</p>
+  {% if error %}<p class="flash err" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/setup" class="gate-form">
+    <label class="field">Your name <input type="text" name="name" maxlength="40" autocomplete="given-name" required></label>
+    <label class="field">PIN (4–8 digits) <input type="password" name="pin" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="[0-9]{4,8}" required></label>
+    <label class="field">Repeat PIN <input type="password" name="confirm" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="[0-9]{4,8}" required></label>
+    <button class="btn primary big block">Start</button>
+  </form>
+</div>
+{% endblock %}

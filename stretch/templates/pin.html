@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}PIN · Daily Stretch{% endblock %}
+{% block main %}
+<div class="gate">
+  <span class="person-initial xl" aria-hidden="true">{{ person.name[:1]|upper }}</span>
+  <h1>{{ person.name }}</h1>
+  <p class="muted">Enter your PIN once on this device. After that, just tap your name.</p>
+  {% if error %}<p class="flash err" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/who/{{ person.id }}/pin" class="gate-form">
+    <label class="field">PIN <input type="password" name="pin" inputmode="numeric" autocomplete="current-password" maxlength="8" autofocus required></label>
+    <button class="btn primary big block">Unlock</button>
+  </form>
+  <p><a href="/who">‹ Not you?</a></p>
+</div>
+{% endblock %}

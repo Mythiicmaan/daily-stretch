@@ -84,6 +84,12 @@
     {% if section.counts_for_streak and a_done %}
     <p class="streak-line">All of section A is done today. Streak: <strong>{{ streak.current }}</strong> {{ 'day' if streak.current == 1 else 'days' }}.</p>
     {% endif %}
+    {% if together and section.counts_for_streak %}
+    <div class="tile together" role="status">
+      <div class="burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="together-line">{{ 'You both' if people == 2 else 'Everyone' }} finished today!</p>
+    </div>
+    {% endif %}
     {% endif %}
     <div class="stack">
       {% if next_id and not single %}
