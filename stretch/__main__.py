@@ -1,13 +1,22 @@
-"""Run the app: ``python -m stretch`` (loopback only, port 8767), with reminders."""
+"""Run the app, or one of its maintenance commands.
+
+python -m stretch                  run the app (loopback only, port 8767), with reminders
+                                   and the nightly backup
+python -m stretch backup           make a backup now
+python -m stretch check-backup [FILE]
+                                   test restore: open a copy of the newest backup (or FILE)
+python -m stretch restore FILE --yes
+                                   put FILE in place of the database (stop the app first)
+"""
 
 from __future__ import annotations
 
+import argparse
 import ipaddress
 import logging
 import sys
 from logging.handlers import RotatingFileHandler
-
-import uvicorn
+from pathlib import Path
 
 from .config import load_config
 
@@ -23,12 +32,12 @@ def setup_logging(logs_dir) -> None:
     root.addHandler(handler)
 
 
-def main() -> int:
-    cfg = load_config()
+def serve(cfg) -> int:
+    import uvicorn
+
     if not ipaddress.ip_address(cfg.host).is_loopback:
         print(f"Refusing to bind to {cfg.host}: this app listens on loopback only.")
         return 1
-    setup_logging(cfg.paths.logs)
     uvicorn.run(
         "stretch.app:create_server_app",
         factory=True,
@@ -39,6 +48,53 @@ def main() -> int:
         log_level="info",
     )
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    from . import backup
+    from .clock import Clock
+
+    parser = argparse.ArgumentParser(prog="python -m stretch")
+    sub = parser.add_subparsers(dest="cmd")
+    sub.add_parser("serve", help="run the app (the default)")
+    sub.add_parser("backup", help="make a backup now")
+    chk = sub.add_parser("check-backup", help="test restore of the newest backup (or FILE)")
+    chk.add_argument("file", nargs="?", type=Path)
+    res = sub.add_parser("restore", help="replace the database with a backup (app stopped)")
+    res.add_argument("file", type=Path)
+    res.add_argument("--yes", action="store_true", help="really do it")
+    args = parser.parse_args(argv)
+
+    cfg = load_config()
+    setup_logging(cfg.paths.logs)
+    clock = Clock(cfg.timezone)
+    try:
+        if args.cmd in (None, "serve"):
+            return serve(cfg)
+        if args.cmd == "backup":
+            ok, detail = backup.run_backup(cfg, clock)
+            print(f"Backup written: {detail}" if ok else f"Backup failed: {detail}")
+            return 0 if ok else 1
+        if args.cmd == "check-backup":
+            path = args.file or backup.latest_backup(cfg)
+            c = backup.check_backup(path)
+            print(
+                f"Test restore OK: {path.name} opens and upgrades cleanly "
+                f"({c['profiles']} profiles, {c['sessions']} sessions, latest {c['latest_day']})."
+            )
+            return 0
+        if args.cmd == "restore":
+            if not args.yes:
+                print("Add --yes to replace the database (restore.ps1 asks for you).")
+                return 1
+            kept = backup.restore(cfg, args.file, clock)
+            old = f" The old database is {kept.name}." if kept else ""
+            print(f"Restored {args.file.name}.{old}")
+            return 0
+    except backup.BackupError as exc:
+        print(f"Stopped: {exc}")
+        return 1
+    return 1
 
 
 if __name__ == "__main__":

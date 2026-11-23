@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import __version__, reminders
+from . import __version__, backup, reminders
 from .auth import LoginLimiter
 from .clock import Clock
 from .config import STATIC_DIR, TEMPLATES_DIR, Config, load_config
@@ -42,9 +42,13 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        task = asyncio.create_task(reminders.loop(app)) if start_scheduler else None
+        tasks = (
+            [asyncio.create_task(reminders.loop(app)), asyncio.create_task(backup.loop(app))]
+            if start_scheduler
+            else []
+        )
         yield
-        if task:
+        for task in tasks:
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await task
@@ -85,11 +89,16 @@ def create_app(
 
     @app.get("/health")
     def health(request: Request) -> dict:
-        return {"status": "ok", "app": "daily-stretch", "version": __version__}
+        return {
+            "status": "ok",
+            "app": "daily-stretch",
+            "version": __version__,
+            "backup": backup.summary(cfg, st.clock).as_dict(),
+        }
 
     return app
 
 
 def create_server_app() -> FastAPI:
-    """What ``python -m stretch`` runs: the app plus the reminder checker."""
+    """What ``python -m stretch`` runs: the app plus the reminder and backup checkers."""
     return create_app(start_scheduler=True)

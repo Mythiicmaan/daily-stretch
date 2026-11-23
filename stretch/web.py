@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
-from . import __version__, profiles, progress, progression, reminders
+from . import __version__, backup, profiles, progress, progression, reminders
 from . import push as pushmod
 from .auth import client_key
 from .config import ROOT, STATIC_DIR
@@ -308,7 +308,17 @@ def home(request: Request, db: Session = Depends(get_db)):
         failure=reminders.latest_failure(
             db, pid, day, reminders.METHODS.get(prefs.notify_method, ())
         ),
+        backup_problem=_backup_problem(request),
     )
+
+
+def _backup_problem(request: Request) -> str | None:
+    """The owner sees a banner when backups are set up but not working."""
+    if not current(request).get("is_admin"):
+        return None
+    st = request.app.state
+    s = backup.summary(st.cfg, st.clock)
+    return s.problem if s.configured and not s.ok else None
 
 
 @router.post("/suggestion/{slot_id}/{action}")

@@ -17,6 +17,14 @@
 </a>
 {% endif %}
 
+{% if backup_problem %}
+<section class="tile alert" role="alert">
+  <span class="tile-label">Backups need attention</span>
+  <span>{{ backup_problem }}</span>
+  <span class="stat-sub">Only you see this. The app retries every hour.</span>
+</section>
+{% endif %}
+
 {% if together %}
 <section class="tile together" role="status">
   <div class="burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
