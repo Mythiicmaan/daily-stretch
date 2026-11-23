@@ -182,12 +182,16 @@ class Summary:
 
 def summary(cfg: Config, clock: Clock) -> Summary:
     """For /health and the owner's banner. Times are UTC."""
-    if not cfg.backup_dir.strip():
-        return Summary(False, False, None, "No backup folder is set ([backup] dir in config.toml).")
     status = read_status(cfg)
     last_ok = _when(status.get("last_ok_at"))
     last_err = _when(status.get("last_error_at"))
     ok_at = last_ok.isoformat(timespec="seconds") + "Z" if last_ok else None
+    if not cfg.backup_dir.strip():
+        if last_ok:  # backups were working, then the setting went blank
+            return Summary(
+                False, False, ok_at, "Backups stopped: [backup] dir in config.toml is blank."
+            )
+        return Summary(False, False, None, "No backup folder is set ([backup] dir in config.toml).")
     if last_err and (not last_ok or last_err > last_ok):
         return Summary(True, False, ok_at, status.get("last_error") or "The last backup failed.")
     if not last_ok:

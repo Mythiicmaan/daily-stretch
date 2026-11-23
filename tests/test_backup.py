@@ -225,3 +225,23 @@ def test_server_errors_go_to_a_log_file(tmp_path):
         for h in list(logging.getLogger("uvicorn").handlers):
             logging.getLogger("uvicorn").removeHandler(h)
             h.close()
+
+
+def test_blank_setting_after_backups_worked_is_flagged(cfg, bcfg, clock, content, alex):
+    assert backup.run_backup(bcfg, clock)[0]
+    s = backup.summary(cfg, clock)  # same data folder, [backup] dir now blank
+    assert not s.configured and not s.ok and s.last_ok_at
+    assert "dir in config.toml is blank" in s.problem
+    app = create_app(cfg, clock=clock, content=content)
+    with TestClient(app, client=("127.0.0.1", 50000)) as c:
+        c.post(f"/who/{alex}", follow_redirects=False)
+        c.post(f"/who/{alex}/pin", data={"pin": ALEX_PIN})
+        assert "Backups need attention" in c.get("/").text
+
+
+def test_never_set_up_shows_no_banner(cfg, clock, content, alex):
+    app = create_app(cfg, clock=clock, content=content)
+    with TestClient(app, client=("127.0.0.1", 50000)) as c:
+        c.post(f"/who/{alex}", follow_redirects=False)
+        c.post(f"/who/{alex}/pin", data={"pin": ALEX_PIN})
+        assert "Backups need attention" not in c.get("/").text

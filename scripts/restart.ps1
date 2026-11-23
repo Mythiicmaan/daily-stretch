@@ -34,8 +34,11 @@ if (-not (Stop-Stretch $TaskName $Port)) {
     exit 1
 }
 Start-ScheduledTask -TaskName $TaskName
-if (Wait-Healthy $Port) {
+$h = Wait-Healthy $Port
+if ($h) {
     Write-Host "App restarted and answering (running as: $(Get-PortOwner $Port))." -ForegroundColor Green
+    if ($h.backup.ok) { Write-Host "Backups OK (last: $([datetime]$h.backup.last_ok_at))" -ForegroundColor Green }
+    else { Write-Host "Backups: $($h.backup.problem)" -ForegroundColor Yellow }
 } else {
     Write-Host "The app did not answer. Copy this message to Claude and check $DataDir\logs\stretch.log and server.log" -ForegroundColor Red
     exit 1

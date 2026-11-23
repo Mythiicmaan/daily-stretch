@@ -313,12 +313,12 @@ def home(request: Request, db: Session = Depends(get_db)):
 
 
 def _backup_problem(request: Request) -> str | None:
-    """The owner sees a banner when backups are set up but not working."""
+    """The owner sees a banner when backups are set up, or used to work, and aren't now."""
     if not current(request).get("is_admin"):
         return None
     st = request.app.state
     s = backup.summary(st.cfg, st.clock)
-    return s.problem if s.configured and not s.ok else None
+    return s.problem if not s.ok and (s.configured or s.last_ok_at) else None
 
 
 @router.post("/suggestion/{slot_id}/{action}")

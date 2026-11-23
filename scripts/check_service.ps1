@@ -41,6 +41,12 @@ if ($listener) {
     Write-Host "App process:       running since $($proc.CreationDate) as $owner"
     if ($signIn -and $proc.CreationDate -lt $signIn) {
         Write-Host '  -> Started before your session: startup without sign-in works.' -ForegroundColor Green
+    } elseif ($signIn -and ($signIn - $boot).TotalSeconds -lt 90) {
+        # Windows signed in by itself right after boot (automatic restart sign-on), so the
+        # order of the two can't prove anything. The task's "At startup" trigger doesn't
+        # depend on anyone signing in.
+        Write-Host '  -> Windows opened a session by itself at boot, so this check is inconclusive.' -ForegroundColor Yellow
+        Write-Host '     The task starts "At startup" either way.' -ForegroundColor Yellow
     }
 } else {
     Write-Host "App process:       nothing is listening on port $Port" -ForegroundColor Red
