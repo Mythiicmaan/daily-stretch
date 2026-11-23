@@ -15,6 +15,7 @@ from sqlalchemy import select
 from stretch import progress, reminders
 from stretch.models import PushSubscription, ReminderLog
 from stretch.prefs import Prefs, load_prefs, set_pref
+from stretch.profiles import create_profile
 from stretch.push import PushSender, generate_keys, save_subscription, write_keys_to_config
 
 from .helpers import finish_section
@@ -166,6 +167,60 @@ def test_failure_is_logged_and_bannered(db, clock, content, alex, keys):
     assert rows[0].status == "failed"
     assert "No phone" in rows[0].detail
     assert reminders.latest_failure(db, alex, clock.today()).id == rows[0].id
+
+
+def subscribe(db, clock, pid, name="abc"):
+    data = {"endpoint": f"https://push.example/{name}", "keys": {"p256dh": "a", "auth": "b"}}
+    save_subscription(db, clock, pid, data, "test")
+    db.commit()
+
+
+def test_successful_test_clears_the_banner(db, clock, content, alex, keys):
+    at(clock, 9, 1)  # fails: no phone yet
+    reminders.run_once(db, content, clock, PushSender(keys, send=FakePush()), {})
+    at(clock, 9, 30)
+    reminders.record_test(db, clock, alex, "push", "failed", "still nothing")
+    assert reminders.latest_failure(db, alex, clock.today()).detail == "still nothing"
+    subscribe(db, clock, alex)
+    at(clock, 9, 40)
+    reminders.record_test(db, clock, alex, "push", "sent", "to 1 phone")
+    assert reminders.latest_failure(db, alex, clock.today()) is None
+    tests = [r for r in reminders.todays_log(db, alex, clock.today()) if r.slot == "test"]
+    assert [(r.status, r.detail) for r in tests] == [("sent", "to 1 phone")], "one row, updated"
+
+
+def test_later_reminder_that_goes_through_clears_the_banner(db, clock, content, alex, keys):
+    sender = PushSender(keys, send=FakePush())
+    at(clock, 9, 1)
+    reminders.run_once(db, content, clock, sender, {})
+    assert reminders.latest_failure(db, alex, clock.today()) is not None
+    subscribe(db, clock, alex)
+    at(clock, 12, 1)
+    rows = reminders.run_once(db, content, clock, sender, {})
+    assert [r.status for r in rows] == ["sent"]
+    assert reminders.latest_failure(db, alex, clock.today()) is None
+
+
+def test_banner_only_for_current_methods(db, clock, content, alex, keys):
+    at(clock, 9, 1)
+    reminders.run_once(db, content, clock, PushSender(keys, send=FakePush()), {})
+    day = clock.today()
+    assert reminders.latest_failure(db, alex, day, ("push",)) is not None
+    assert reminders.latest_failure(db, alex, day, ("email",)) is None
+    assert reminders.latest_failure(db, alex, day, ()) is None
+
+
+def test_new_profile_gets_no_reminders_from_before_it_existed(db, clock, content, keys):
+    at(clock, 13, 30)
+    jo = create_profile(db, clock, "Jo", "4321").id  # set up at 1:30 pm, no phone yet
+    db.commit()
+    sender = PushSender(keys, send=FakePush())
+    assert reminders.run_once(db, content, clock, sender, {}) == [], "12:00 was before Jo"
+    assert reminders.latest_failure(db, jo, clock.today()) is None
+    subscribe(db, clock, jo, "jo")
+    at(clock, 15, 5)
+    rows = reminders.run_once(db, content, clock, sender, {})
+    assert [(r.slot, r.status) for r in rows] == [("15:00", "sent")]
 
 
 def test_not_set_up_on_server(db, clock, content, alex, phone):

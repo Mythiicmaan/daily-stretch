@@ -7,7 +7,10 @@ Rules (from the plan):
   ``reminder_log``.
 - It's skipped if every section it mentions is already done today (or not scheduled today,
   like strength on a rest day).
-- Every outcome is logged (sent / skipped / failed), and failures show as a banner on Home.
+- Nothing is sent for a time that passed before the person's profile existed (a new profile
+  set up at 1 pm doesn't get a "failed" noon reminder before their phone is on).
+- Every outcome is logged (sent / skipped / failed), and failures show as a banner on Home
+  until a later reminder or a "Send a test now" goes through the same way.
 """
 
 from __future__ import annotations
@@ -15,7 +18,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -32,6 +35,7 @@ from .push import PushSender
 log = logging.getLogger("stretch.reminders")
 WINDOW = timedelta(hours=2)
 METHODS = {"push": ("push",), "email": ("email",), "both": ("push", "email"), "off": ()}
+TEST_SLOT = "test"  # reminder_log.slot for "Send a test now"
 
 
 @dataclass(frozen=True)
@@ -59,7 +63,11 @@ def compose(content: Content, prefs: Prefs, day: date, reminder: dict, statuses)
     return Message("Daily Stretch", body, f"/play/{pending[0]}", pending)
 
 
-def due(prefs: Prefs, now: datetime) -> list[dict]:
+def due(prefs: Prefs, now: datetime, since: datetime | None = None) -> list[dict]:
+    """Reminders whose time has come within the last 2 hours. ``since`` (naive UTC, like
+    ``Profile.created_at``) drops times before then."""
+    if since is not None and since.tzinfo is not None:
+        since = since.astimezone(UTC).replace(tzinfo=None)
     out = []
     for r in prefs.reminders:
         try:
@@ -67,6 +75,8 @@ def due(prefs: Prefs, now: datetime) -> list[dict]:
         except (KeyError, ValueError):
             continue
         at = now.replace(hour=h, minute=m, second=0, microsecond=0)
+        if since is not None and at.astimezone(UTC).replace(tzinfo=None) < since:
+            continue
         if at <= now < at + WINDOW:
             out.append(r)
     return out
@@ -139,7 +149,7 @@ def run_once(
         methods = METHODS.get(prefs.notify_method, ())
         if not methods:
             continue
-        reminders = due(prefs, now)
+        reminders = due(prefs, now, since=profile.created_at)
         if not reminders:
             continue
         statuses = progress.status_for_day(db, content, profile.id, day)
@@ -183,24 +193,58 @@ def run_once(
     return made
 
 
-def latest_failure(db: Session, profile_id: int, day: date) -> ReminderLog | None:
+def record_test(
+    db: Session, clock: Clock, profile_id: int, method: str, status: str, detail: str
+) -> ReminderLog:
+    """Log a "Send a test now" result: one row per method per day, updated on each test.
+
+    A test that goes through clears an earlier failure's banner (see ``latest_failure``).
+    """
+    day = clock.today()
+    q = select(ReminderLog).where(
+        ReminderLog.profile_id == profile_id,
+        ReminderLog.day == day,
+        ReminderLog.slot == TEST_SLOT,
+        ReminderLog.method == method,
+    )
+    row = db.scalars(q).first()
+    if row is None:
+        row = ReminderLog(profile_id=profile_id, day=day, slot=TEST_SLOT, method=method)
+        db.add(row)
+    row.status, row.detail, row.created_at = status, detail[:500], clock.utcnow()
+    db.commit()
+    return row
+
+
+def latest_failure(
+    db: Session, profile_id: int, day: date, methods: tuple[str, ...] | None = None
+) -> ReminderLog | None:
+    """Today's most recent failure that still matters: the last real outcome (sent or failed,
+    reminder or test) for its method was a failure. ``methods`` limits it to the ways this
+    person is reminded now, so switching from phone to email drops an old phone failure."""
     q = (
         select(ReminderLog)
         .where(
             ReminderLog.profile_id == profile_id,
             ReminderLog.day == day,
-            ReminderLog.status == "failed",
+            ReminderLog.status.in_(("sent", "failed")),
         )
-        .order_by(ReminderLog.id.desc())
+        .order_by(ReminderLog.created_at, ReminderLog.id)
     )
-    return db.scalars(q).first()
+    last: dict[str, ReminderLog] = {}
+    for row in db.scalars(q):
+        last[row.method] = row
+    failed = [
+        r for m, r in last.items() if r.status == "failed" and (methods is None or m in methods)
+    ]
+    return max(failed, key=lambda r: (r.created_at, r.id), default=None)
 
 
 def todays_log(db: Session, profile_id: int, day: date) -> list[ReminderLog]:
     q = (
         select(ReminderLog)
         .where(ReminderLog.profile_id == profile_id, ReminderLog.day == day)
-        .order_by(ReminderLog.slot, ReminderLog.method)
+        .order_by(ReminderLog.created_at, ReminderLog.id)
     )
     return list(db.scalars(q))
 

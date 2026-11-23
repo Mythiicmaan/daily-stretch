@@ -305,7 +305,9 @@ def home(request: Request, db: Session = Depends(get_db)):
         snack=snack,
         snack_minutes=progress.section_minutes(content, snack, levels) if snack else 0,
         suggestions=progression.all_suggestions(db, content, pid),
-        failure=reminders.latest_failure(db, pid, day),
+        failure=reminders.latest_failure(
+            db, pid, day, reminders.METHODS.get(prefs.notify_method, ())
+        ),
     )
 
 
@@ -707,6 +709,7 @@ def notify_test(request: Request, db: Session = Depends(get_db)):
     lines = []
     for method in methods:
         status, detail = reminders.deliver(db, st.push, st.cfg.email, person, prefs, method, msg)
+        reminders.record_test(db, st.clock, pid, method, status, detail)
         label = "Phone notification" if method == "push" else "Email"
         lines.append(
             {

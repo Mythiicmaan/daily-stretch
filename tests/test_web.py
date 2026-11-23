@@ -226,6 +226,28 @@ def test_home_shows_delivery_failure(client, app, clock):
     assert "Reminder not delivered" in html and "09:00" in html
 
 
+def test_successful_test_button_clears_home_banner(client, app, clock):
+    from stretch import reminders
+    from stretch.push import PushSender, generate_keys
+
+    priv, pub = generate_keys()
+    keys = {"vapid_private_key": priv, "vapid_public_key": pub, "vapid_subject": "mailto:a@x.io"}
+    sent = []
+    app.state.push = PushSender(keys, send=lambda **kw: sent.append(kw))
+    clock.when = clock.when.replace(hour=9, minute=5)
+    with app.state.sessionmaker() as s:  # no phone yet, so the 09:00 reminder fails
+        reminders.run_once(s, app.state.content, clock, app.state.push, {})
+    assert "Reminder not delivered" in client.get("/").text
+    sub = {"endpoint": "https://push.example/phone", "keys": {"p256dh": "a", "auth": "b"}}
+    client.post("/push/subscribe", json=sub)
+    clock.advance(minutes=5)
+    client.post("/notify/test", follow_redirects=False)
+    assert len(sent) == 1
+    assert "Reminder not delivered" not in client.get("/").text
+    html = client.get("/settings").text
+    assert "<b>Test</b> phone · sent" in html
+
+
 def test_pwa_endpoints(client):
     m = client.get("/manifest.webmanifest").json()
     assert m["display"] == "standalone" and m["start_url"] == "/"

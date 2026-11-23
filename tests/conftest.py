@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -15,6 +15,8 @@ from stretch.profiles import create_profile
 # A Wednesday (a default strength day), mid-morning.
 ALEX_NOW = datetime(2026, 11, 18, 10, 0)
 ALEX_PIN, SAM_PIN = "1234", "5678"
+# Alex and Sam set up their profiles a week earlier, so today's reminders all apply to them.
+JOINED = FixedClock(ALEX_NOW - timedelta(days=7))
 
 
 @pytest.fixture
@@ -48,14 +50,14 @@ def db(engine):
 
 
 @pytest.fixture
-def alex(db, clock) -> int:
-    p = create_profile(db, clock, "Alex", ALEX_PIN, is_admin=True)
+def alex(db) -> int:
+    p = create_profile(db, JOINED, "Alex", ALEX_PIN, is_admin=True)
     db.commit()
     return p.id
 
 
 @pytest.fixture
-def sam(db, clock, alex) -> int:
-    p = create_profile(db, clock, "Sam", SAM_PIN)
+def sam(db, alex) -> int:
+    p = create_profile(db, JOINED, "Sam", SAM_PIN)
     db.commit()
     return p.id

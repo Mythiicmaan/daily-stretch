@@ -89,7 +89,7 @@
   {% if log_today %}
   <h3>Today's reminders</h3>
   <ul class="log">
-    {% for r in log_today %}<li class="{{ r.status }}"><b>{{ r.slot }}</b> {{ 'phone' if r.method == 'push' else 'email' }} · {{ r.status }}{% if r.detail %} · {{ r.detail }}{% endif %}</li>{% endfor %}
+    {% for r in log_today %}<li class="{{ r.status }}"><b>{{ 'Test' if r.slot == 'test' else r.slot }}</b> {{ 'phone' if r.method == 'push' else 'email' }} · {{ r.status }}{% if r.detail %} · {{ r.detail }}{% endif %}</li>{% endfor %}
   </ul>
   {% endif %}
 </section>
