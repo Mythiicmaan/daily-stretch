@@ -12,6 +12,7 @@ python -m stretch restore FILE --yes
 from __future__ import annotations
 
 import argparse
+import copy
 import ipaddress
 import logging
 import sys
@@ -32,21 +33,45 @@ def setup_logging(logs_dir) -> None:
     root.addHandler(handler)
 
 
+def server_log_config(logs_dir: Path) -> dict:
+    """Uvicorn's own logging, plus its startup and error messages in ``logs/server.log``
+    (a scheduled task has no console). Access logs stay off the disk."""
+    from uvicorn.config import LOGGING_CONFIG
+
+    conf = copy.deepcopy(LOGGING_CONFIG)
+    conf["formatters"]["file"] = {"format": "%(asctime)s %(levelname)s %(name)s: %(message)s"}
+    conf["handlers"]["file"] = {
+        "class": "logging.handlers.RotatingFileHandler",
+        "filename": str(logs_dir / "server.log"),
+        "maxBytes": 1_000_000,
+        "backupCount": 3,
+        "encoding": "utf-8",
+        "formatter": "file",
+    }
+    conf["loggers"]["uvicorn"]["handlers"].append("file")
+    return conf
+
+
 def serve(cfg) -> int:
     import uvicorn
 
     if not ipaddress.ip_address(cfg.host).is_loopback:
         print(f"Refusing to bind to {cfg.host}: this app listens on loopback only.")
         return 1
-    uvicorn.run(
-        "stretch.app:create_server_app",
-        factory=True,
-        host=cfg.host,
-        port=cfg.port,
-        proxy_headers=True,
-        forwarded_allow_ips="127.0.0.1",
-        log_level="info",
-    )
+    try:
+        uvicorn.run(
+            "stretch.app:create_server_app",
+            factory=True,
+            host=cfg.host,
+            port=cfg.port,
+            proxy_headers=True,
+            forwarded_allow_ips="127.0.0.1",
+            log_level="info",
+            log_config=server_log_config(cfg.paths.logs),
+        )
+    except Exception:
+        logging.getLogger("stretch").exception("the server stopped with an error")
+        raise
     return 0
 
 

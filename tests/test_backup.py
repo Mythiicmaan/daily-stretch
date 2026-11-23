@@ -12,7 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from stretch import backup
-from stretch.__main__ import main
+from stretch.__main__ import main, server_log_config
 from stretch.app import create_app
 
 from .conftest import ALEX_PIN
@@ -207,3 +207,21 @@ def test_health_reports_backups_and_owner_sees_banner(bcfg, clock, content, alex
         backup.run_backup(bcfg, clock)
         assert "Backups need attention" not in c.get("/").text
         assert c.get("/health").json()["backup"]["ok"]
+
+
+def test_server_errors_go_to_a_log_file(tmp_path):
+    import logging.config
+
+    conf = server_log_config(tmp_path)
+    assert "file" in conf["loggers"]["uvicorn"]["handlers"]
+    assert "file" not in conf["loggers"]["uvicorn.access"].get("handlers", [])
+    logging.config.dictConfig(conf)
+    try:
+        logging.getLogger("uvicorn.error").error("boom")
+        for h in logging.getLogger("uvicorn").handlers:
+            h.flush()
+        assert "boom" in (tmp_path / "server.log").read_text(encoding="utf-8")
+    finally:
+        for h in list(logging.getLogger("uvicorn").handlers):
+            logging.getLogger("uvicorn").removeHandler(h)
+            h.close()
