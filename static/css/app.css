@@ -154,6 +154,14 @@ summary:focus-visible, .person:focus-visible {
 .nudge-item + .nudge-item { border-top: 1px solid var(--line); padding-top: 10px; }
 .nudge-item p { margin: 0 0 8px; }
 
+/* delivery failure banner */
+.tile.alert { min-height: 0; margin-bottom: 12px; border: 2px solid var(--hl); gap: 6px; }
+.tile.alert .tile-label { color: var(--hl); }
+.log { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 0.88rem; }
+.log li { padding: 6px 10px; border-radius: 10px; background: var(--tile-2); }
+.log li.failed { border-left: 4px solid var(--hl); }
+.log li.sent { border-left: 4px solid var(--lime); }
+
 /* together celebration */
 .tile.together {
   min-height: 0; background: var(--text); color: var(--bg); border: 0; text-align: left;

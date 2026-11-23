@@ -52,13 +52,16 @@
   </section>
 
   <section class="card">
-    <h2>Notifications</h2>
+    <h2>How to remind you</h2>
     <div class="radios">
       {% for m in notify_methods %}
       <label><input type="radio" name="notify_method" value="{{ m }}" {{ 'checked' if prefs.notify_method == m }}> {{ {'push': 'Phone notification', 'email': 'Email', 'both': 'Both', 'off': 'Off'}[m] }}</label>
       {% endfor %}
     </div>
-    <p class="muted">Phone notifications: {{ 'ready' if push_ready else 'not set up yet' }} · Email: {{ 'ready' if email_ready else 'not set up yet' }}</p>
+    <label class="field">Email for reminders (backup, optional)
+      <input type="email" name="email" maxlength="120" value="{{ prefs.email }}" autocomplete="email" placeholder="you@example.com">
+    </label>
+    <p class="muted">Server: phone notifications {{ 'ready' if push_ready else 'not set up yet' }} · email {{ 'ready' if email_ready else 'not set up yet' }}</p>
   </section>
 
   <section class="card">
@@ -70,6 +73,26 @@
 
   <button class="btn primary big block">Save settings</button>
 </form>
+
+<section class="card" id="phone">
+  <h2>Notifications on this phone</h2>
+  {% if flash %}{% for f in flash %}<p class="flash {{ 'ok' if f.ok else 'err' }}" role="status">{{ f.text }}</p>{% endfor %}{% endif %}
+  <p class="muted" data-push-status>On iPhone, add this app to your Home Screen first (Share ▸ Add to Home Screen), then open it from there.</p>
+  {% if push_ready %}
+  <div class="row">
+    <button type="button" class="btn small primary" data-push-enable data-key="{{ vapid_key }}" hidden>Turn on notifications</button>
+    <button type="button" class="btn small" data-push-disable hidden>Turn off on this phone</button>
+  </div>
+  {% endif %}
+  <form method="post" action="/notify/test" class="row spaced"><button class="btn small">Send a test now</button></form>
+  <p class="muted">Phones getting {{ profile.name }}'s notifications: <span data-push-count>{{ sub_count }}</span></p>
+  {% if log_today %}
+  <h3>Today's reminders</h3>
+  <ul class="log">
+    {% for r in log_today %}<li class="{{ r.status }}"><b>{{ r.slot }}</b> {{ 'phone' if r.method == 'push' else 'email' }} · {{ r.status }}{% if r.detail %} · {{ r.detail }}{% endif %}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
 
 <section class="card">
   <h2>You</h2>

@@ -2,20 +2,24 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import hashlib
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import __version__
+from . import __version__, reminders
 from .auth import LoginLimiter
 from .clock import Clock
 from .config import STATIC_DIR, TEMPLATES_DIR, Config, load_config
 from .content import Content, get_content
 from .db import make_engine, make_sessionmaker, migrate
 from .guard import GuardMiddleware
+from .push import PushSender
 from .web import router
 
 
@@ -28,11 +32,30 @@ def static_version() -> str:
 
 
 def create_app(
-    cfg: Config | None = None, *, clock: Clock | None = None, content: Content | None = None
+    cfg: Config | None = None,
+    *,
+    clock: Clock | None = None,
+    content: Content | None = None,
+    start_scheduler: bool = False,
 ) -> FastAPI:
     cfg = cfg or load_config()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        task = asyncio.create_task(reminders.loop(app)) if start_scheduler else None
+        yield
+        if task:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+
     app = FastAPI(
-        title="Daily Stretch", version=__version__, docs_url=None, redoc_url=None, openapi_url=None
+        title="Daily Stretch",
+        version=__version__,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+        lifespan=lifespan,
     )
     engine = make_engine(cfg.paths.db)
     migrate(engine)
@@ -43,6 +66,7 @@ def create_app(
     st.content = content or get_content()
     st.clock = clock or Clock(cfg.timezone)
     st.limiter = LoginLimiter()
+    st.push = PushSender(cfg.push)
     st.templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
     st.static_version = static_version()
     st.templates.env.globals["static_v"] = st.static_version
@@ -64,3 +88,8 @@ def create_app(
         return {"status": "ok", "app": "daily-stretch", "version": __version__}
 
     return app
+
+
+def create_server_app() -> FastAPI:
+    """What ``python -m stretch`` runs: the app plus the reminder checker."""
+    return create_app(start_scheduler=True)

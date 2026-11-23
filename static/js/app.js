@@ -117,12 +117,89 @@
     if (document.visibilityState === "visible") keepAwake();
   });
 
+  // ---------------------------------------------------------- phone notifications
+  function urlB64ToUint8Array(b64) {
+    const pad = "=".repeat((4 - (b64.length % 4)) % 4);
+    const raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  async function postJSON(url, body) {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      credentials: "same-origin",
+    });
+    return r.ok ? r.json() : Promise.reject(await r.text());
+  }
+
+  async function initPush() {
+    const status = document.querySelector("[data-push-status]");
+    const on = document.querySelector("[data-push-enable]");
+    const off = document.querySelector("[data-push-disable]");
+    const count = document.querySelector("[data-push-count]");
+    if (!status) return;
+    const say = (t) => { status.textContent = t; };
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      say(standalone
+        ? "This browser can't receive notifications."
+        : "On iPhone, add this app to your Home Screen first (Share ▸ Add to Home Screen), then open it from there and come back here.");
+      return;
+    }
+    if (!on) { say("Phone notifications aren't set up on the server yet."); return; }
+    const reg = await navigator.serviceWorker.ready;
+    async function refresh() {
+      const sub = await reg.pushManager.getSubscription();
+      if (Notification.permission === "denied") {
+        say("Notifications are blocked for this app. Allow them in the phone's Settings ▸ Notifications.");
+      } else {
+        say(sub ? "Notifications are on for this phone." : "Notifications are off for this phone.");
+      }
+      on.hidden = !!sub;
+      if (off) off.hidden = !sub;
+      return sub;
+    }
+    await refresh();
+    on.addEventListener("click", async function () {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") { await refresh(); return; }
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlB64ToUint8Array(on.dataset.key),
+          });
+        }
+        const res = await postJSON("/push/subscribe", sub.toJSON());
+        if (count) count.textContent = res.phones;
+        await refresh();
+      } catch (e) {
+        say("Couldn't turn on notifications. Try again, or check the phone's notification settings.");
+      }
+    });
+    if (off) off.addEventListener("click", async function () {
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        try { await postJSON("/push/unsubscribe", { endpoint: sub.endpoint }); } catch (e) { /* still unsubscribe locally */ }
+        await sub.unsubscribe();
+      }
+      if (count) count.textContent = Math.max(0, (parseInt(count.textContent, 10) || 1) - 1);
+      await refresh();
+    });
+  }
+
   // ---------------------------------------------------------- wiring
   function init(root) {
     initFrames(root);
     initTimers(root);
     keepAwake();
   }
+  document.addEventListener("DOMContentLoaded", function () { initPush(); });
   document.addEventListener("DOMContentLoaded", function () { init(document); });
   document.addEventListener("htmx:afterSwap", function (e) {
     init(e.target.parentNode || document);

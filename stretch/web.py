@@ -13,7 +13,8 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
-from . import __version__, profiles, progress, progression
+from . import __version__, profiles, progress, progression, reminders
+from . import push as pushmod
 from .auth import client_key
 from .config import ROOT, STATIC_DIR
 from .content import WEEKDAYS, Content, render_lengths
@@ -304,6 +305,7 @@ def home(request: Request, db: Session = Depends(get_db)):
         snack=snack,
         snack_minutes=progress.section_minutes(content, snack, levels) if snack else 0,
         suggestions=progression.all_suggestions(db, content, pid),
+        failure=reminders.latest_failure(db, pid, day),
     )
 
 
@@ -558,6 +560,10 @@ def settings_page(request: Request, saved: int = 0, error: str = "", db: Session
         error=error,
         reminder_sections=[s for s in st.content.sections.values() if s.group != "D"],
         people=profiles.all_profiles(db) if is_admin else [],
+        vapid_key=st.push.public_key,
+        sub_count=pushmod.subscription_count(db, pid),
+        log_today=reminders.todays_log(db, pid, st.clock.today()),
+        flash=request.session.pop("flash", None),
     )
 
 
@@ -570,6 +576,9 @@ async def settings_save(request: Request, db: Session = Depends(get_db)):
         set_pref(db, pid, "units", form.get("units"))
     if form.get("notify_method") in NOTIFY_METHODS:
         set_pref(db, pid, "notify_method", form.get("notify_method"))
+    email = str(form.get("email", "")).strip()
+    if email == "" or (re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) and len(email) <= 120):
+        set_pref(db, pid, "email", email)
     reminders = []
     for i in range(6):
         t = form.get(f"r{i}_time")
@@ -655,6 +664,60 @@ def people_reset_pin(
     except profiles.ProfileError:
         return go("/settings?error=person")
     return go("/settings?saved=1")
+
+
+# ---------------------------------------------------------------- notifications
+
+
+@router.post("/push/subscribe")
+async def push_subscribe(request: Request, db: Session = Depends(get_db)):
+    st, pid = request.app.state, me(request)
+    try:
+        data = await request.json()
+    except ValueError as exc:
+        raise HTTPException(400) from exc
+    if not isinstance(data, dict):
+        raise HTTPException(400)
+    try:
+        pushmod.save_subscription(db, st.clock, pid, data, request.headers.get("user-agent", ""))
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    return JSONResponse({"ok": True, "phones": pushmod.subscription_count(db, pid)})
+
+
+@router.post("/push/unsubscribe")
+async def push_unsubscribe(request: Request, db: Session = Depends(get_db)):
+    try:
+        data = await request.json()
+    except ValueError as exc:
+        raise HTTPException(400) from exc
+    endpoint = str((data or {}).get("endpoint", "")) if isinstance(data, dict) else ""
+    removed = pushmod.remove_subscription(db, me(request), endpoint)
+    return JSONResponse({"ok": True, "removed": removed})
+
+
+@router.post("/notify/test")
+def notify_test(request: Request, db: Session = Depends(get_db)):
+    """Send a test reminder right now, the way this profile's reminders are sent."""
+    st, pid = request.app.state, me(request)
+    person = db.get(Profile, pid)
+    prefs = load_prefs(db, st.content, pid)
+    methods = reminders.METHODS.get(prefs.notify_method) or ("push",)
+    msg = reminders.Message("Daily Stretch", "Test: your reminders are working.", "/", ())
+    lines = []
+    for method in methods:
+        status, detail = reminders.deliver(db, st.push, st.cfg.email, person, prefs, method, msg)
+        label = "Phone notification" if method == "push" else "Email"
+        lines.append(
+            {
+                "ok": status == "sent",
+                "text": f"{label}: {'sent ' + detail if status == 'sent' else detail}",
+            }
+        )
+        if status != "sent":
+            reminders.log.warning("test %s for profile %s failed: %s", method, pid, detail)
+    request.session["flash"] = lines
+    return go("/settings#phone")
 
 
 # ---------------------------------------------------------------- guide

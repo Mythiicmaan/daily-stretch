@@ -9,6 +9,14 @@
   <a href="/who" class="me big" aria-label="Signed in as {{ profile.name }}. Switch profile">{{ profile.name[:1]|upper }}</a>
 </header>
 
+{% if failure %}
+<a class="tile alert" href="/settings#phone" role="alert">
+  <span class="tile-label">Reminder not delivered</span>
+  <span>The {{ failure.slot }} {{ 'phone notification' if failure.method == 'push' else 'email' }} didn't go through: {{ failure.detail }}</span>
+  <span class="stat-sub">Fix it in Settings →</span>
+</a>
+{% endif %}
+
 {% if together %}
 <section class="tile together" role="status">
   <div class="burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>

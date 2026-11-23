@@ -199,6 +199,33 @@ def test_suggestion_accept(client, app, clock, alex):
     assert "Ready to progress?" not in client.get("/").text
 
 
+def test_push_subscribe_and_test_button(client, app):
+    bad = client.post("/push/subscribe", json={"endpoint": "nope"})
+    assert bad.status_code == 400
+    sub = {"endpoint": "https://push.example/phone", "keys": {"p256dh": "a", "auth": "b"}}
+    r = client.post("/push/subscribe", json=sub)
+    assert r.status_code == 200 and r.json()["phones"] == 1
+    # The test cfg has no VAPID keys, so the test reports that clearly instead of failing silently.
+    r = client.post("/notify/test", follow_redirects=False)
+    assert r.headers["location"] == "/settings#phone"
+    html = client.get("/settings").text
+    assert (
+        "aren&#39;t set up on the server yet" in html or "aren't set up on the server yet" in html
+    )
+    assert client.post("/push/unsubscribe", json={"endpoint": sub["endpoint"]}).json()["removed"]
+
+
+def test_home_shows_delivery_failure(client, app, clock):
+    from stretch import reminders
+    from stretch.push import PushSender
+
+    clock.when = clock.when.replace(hour=9, minute=5)
+    with app.state.sessionmaker() as s:
+        reminders.run_once(s, app.state.content, clock, PushSender({}), {})
+    html = client.get("/").text
+    assert "Reminder not delivered" in html and "09:00" in html
+
+
 def test_pwa_endpoints(client):
     m = client.get("/manifest.webmanifest").json()
     assert m["display"] == "standalone" and m["start_url"] == "/"
