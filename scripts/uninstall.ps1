@@ -63,6 +63,8 @@ if ($RemoveUser -and (Get-LocalUser -Name $ServiceUser -ErrorAction SilentlyCont
     $sid = (Get-LocalUser -Name $ServiceUser).SID.Value
     if (Revoke-BatchLogonRight $sid) { Ok "Removed only '$ServiceUser' from 'Log on as a batch job'" }
     else { Note "Could not update 'Log on as a batch job' (see above)." }
+    $missing = @(Get-TaskAccountsWithoutBatchRight $TaskName)
+    if ($missing) { Write-Host "    PROBLEM: these tasks' accounts lack 'Log on as a batch job': $($missing -join ', ')" -ForegroundColor Red }
     Remove-LocalUser -Name $ServiceUser
     Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList' `
         -Name $ServiceUser -ErrorAction SilentlyContinue

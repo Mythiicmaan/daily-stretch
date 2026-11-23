@@ -147,60 +147,93 @@ function Get-BatchLogonEntries {
 }
 
 function Edit-BatchLogonRight([string]$Sid, [bool]$Grant) {
-    # Appends or removes ONLY "*<Sid>" on the SeBatchLogonRight line; every other entry
-    # (the other apps' accounts) is kept exactly as it was.
+    # Adds or removes ONLY "*<Sid>". The template given to secedit holds just the
+    # SeBatchLogonRight line (every current entry, plus or minus this app's), so no other
+    # user right is touched. Returns secedit's exit code (0 when nothing needed changing).
+    # The callers decide success by reading the right back, not by this code: secedit can
+    # report "completed with warnings" after applying the change.
+    $entries = @(Get-BatchLogonEntries)
+    $ours = "*$Sid"
+    if ($Grant -eq ($entries -contains $ours)) { return 0 }
+    $new = if ($Grant) { $entries + $ours } else { @($entries | Where-Object { $_ -ne $ours }) }
     $inf = Join-Path $env:TEMP ("stretch-rights-{0}.inf" -f [guid]::NewGuid())
     $sdb = Join-Path $env:TEMP ("stretch-rights-{0}.sdb" -f [guid]::NewGuid())
     try {
-        secedit /export /cfg $inf /areas USER_RIGHTS | Out-Null
-        $lines = @(Get-Content $inf)
-        $idx = -1
-        for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^\s*SeBatchLogonRight\s*=') { $idx = $i } }
-        $has = $idx -ge 0 -and $lines[$idx] -match ([regex]::Escape("*$Sid") + '(?![\d-])')
-        if ($Grant -eq $has) { return $true }
-        if ($Grant) {
-            if ($idx -ge 0) {
-                $lines[$idx] = $lines[$idx].TrimEnd() + ",*$Sid"
-            } else {
-                $at = [array]::IndexOf($lines, '[Privilege Rights]')
-                if ($at -lt 0) { return $false }
-                $before = @($lines[0..$at])
-                $after = if ($at -lt $lines.Count - 1) { @($lines[($at + 1)..($lines.Count - 1)]) } else { @() }
-                $lines = $before + @("SeBatchLogonRight = *$Sid") + $after
-            }
-        } else {
-            $lines[$idx] = ($lines[$idx] -replace (',?\*' + [regex]::Escape($Sid) + '(?![\d-])'), '') -replace '=\s*,', '= '
-        }
-        Set-Content -Path $inf -Value $lines -Encoding Unicode
-        secedit /configure /db $sdb /cfg $inf /areas USER_RIGHTS | Out-Null
-        return ($LASTEXITCODE -eq 0)
+        $template = @(
+            '[Unicode]', 'Unicode=yes',
+            '[Version]', 'signature="$CHICAGO$"', 'Revision=1',
+            '[Privilege Rights]', ('SeBatchLogonRight = ' + ($new -join ','))
+        )
+        Set-Content -Path $inf -Value $template -Encoding Unicode
+        $out = secedit /configure /db $sdb /cfg $inf /areas USER_RIGHTS | Out-String
+        $code = $LASTEXITCODE
+        if ($code -ne 0) { Write-Host "    secedit said (exit code $code): $($out.Trim())" -ForegroundColor Yellow }
+        return $code
     } finally {
         Remove-Item $inf, $sdb, ($sdb -replace '\.sdb$', '.jfm') -ErrorAction SilentlyContinue
     }
 }
 
 function Grant-BatchLogonRight([string]$Sid) {
-    $before = Get-BatchLogonEntries
-    if (-not (Edit-BatchLogonRight $Sid $true)) { return $false }
-    $after = Get-BatchLogonEntries
+    $before = @(Get-BatchLogonEntries)
+    $code = Edit-BatchLogonRight $Sid $true
+    $after = @(Get-BatchLogonEntries)
     $lost = @($before | Where-Object { $after -notcontains $_ })
     if ($lost) {
         Write-Host "    PROBLEM: these lost 'Log on as a batch job': $($lost -join ', ')" -ForegroundColor Red
         return $false
     }
-    return ($after -contains "*$Sid")
+    if ($after -notcontains "*$Sid") {
+        Write-Host "    PROBLEM: the change did not stick (secedit exit code $code)." -ForegroundColor Red
+        Write-Host "    Details: $env:windir\security\logs\scesrv.log" -ForegroundColor Red
+        return $false
+    }
+    if ($code -ne 0) { Note "secedit reported warnings, but the right is in place and no other account lost it." }
+    return $true
 }
 
 function Revoke-BatchLogonRight([string]$Sid) {
-    $before = Get-BatchLogonEntries
-    if (-not (Edit-BatchLogonRight $Sid $false)) { return $false }
-    $after = Get-BatchLogonEntries
+    $before = @(Get-BatchLogonEntries)
+    $code = Edit-BatchLogonRight $Sid $false
+    $after = @(Get-BatchLogonEntries)
     $lost = @($before | Where-Object { $_ -ne "*$Sid" -and $after -notcontains $_ })
     if ($lost) {
         Write-Host "    PROBLEM: these lost 'Log on as a batch job': $($lost -join ', ')" -ForegroundColor Red
         return $false
     }
+    if ($after -contains "*$Sid") {
+        Write-Host "    PROBLEM: could not remove the right (secedit exit code $code)." -ForegroundColor Red
+        return $false
+    }
     return $true
+}
+
+function Get-PasswordTasks([string]$ExceptTask) {
+    # Tasks in the root Task Scheduler folder that run as an account with a stored password
+    # (like the other two apps' tasks). Needs admin to see other accounts' tasks.
+    return @(Get-ScheduledTask -TaskPath '\' -ErrorAction SilentlyContinue |
+        Where-Object { $_.TaskName -ne $ExceptTask -and [string]$_.Principal.LogonType -eq 'Password' })
+}
+
+function Get-TaskAccountsWithoutBatchRight([string]$ExceptTask) {
+    # Those tasks only start if their account can "Log on as a batch job". Lists the ones
+    # that can't (directly listed, or an administrator via the Administrators group, counts
+    # as able). Read-only.
+    $entries = @(Get-BatchLogonEntries)
+    $admins = @()
+    if ($entries -contains '*S-1-5-32-544') {
+        try { $admins = @(Get-LocalGroupMember -SID 'S-1-5-32-544' | ForEach-Object { [string]$_.SID }) } catch { }
+    }
+    $missing = @()
+    foreach ($t in (Get-PasswordTasks $ExceptTask)) {
+        $user = [string]$t.Principal.UserId
+        try {
+            $sid = (New-Object Security.Principal.NTAccount($user)).Translate([Security.Principal.SecurityIdentifier]).Value
+        } catch { continue }
+        if ($entries -contains "*$sid" -or $admins -contains $sid) { continue }
+        $missing += "'$($t.TaskName)' (runs as $user)"
+    }
+    return $missing
 }
 
 # ---------------------------------------------------------------- Tailscale

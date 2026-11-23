@@ -131,12 +131,29 @@ if (-not $ShowUserOnSignInScreen) {
 # --------------------------------------------------------------------------- 2. batch logon right
 Step "Allowing '$ServiceUser' to run scheduled tasks (Log on as a batch job)"
 $sid = (New-Object Security.Principal.NTAccount($ServiceUser)).Translate([Security.Principal.SecurityIdentifier]).Value
+# The other apps' tasks need their accounts to keep this right. Check before changing it.
+$missing = @(Get-TaskAccountsWithoutBatchRight $TaskName)
+if ($missing) {
+    Stop-Install ("These scheduled tasks' accounts are missing 'Log on as a batch job', so they " +
+        "would not start after a reboot: $($missing -join ', '). Nothing was changed for them. " +
+        'Copy this window to Claude.')
+}
+$others = @(Get-PasswordTasks $TaskName | ForEach-Object { $_.TaskName })
+if ($others.Count -lt 2) { Note "Expected to find the other two apps' tasks here; found $($others.Count)." }
+Ok "The other scheduled tasks' accounts have the right ($($others.Count) checked: $($others -join ', '))"
 $holdersBefore = @(Get-BatchLogonEntries).Count
 if (Grant-BatchLogonRight $sid) {
-    Ok "Allowed (added to the $holdersBefore account(s) already there; none removed)"
+    Ok "Allowed (added to the $holdersBefore entries already there; none removed)"
 } else {
-    Stop-Install 'Windows refused the "Log on as a batch job" change, or it did not keep the other accounts.'
+    Stop-Install 'The "Log on as a batch job" change did not work (see above).'
 }
+$missing = @(Get-TaskAccountsWithoutBatchRight $TaskName)
+if ($missing) {
+    Write-Host "`n    PROBLEM: after the change, these tasks' accounts lack the right: $($missing -join ', ')" -ForegroundColor Red
+    Write-Host '    Copy this window to Claude.' -ForegroundColor Red
+    exit 1
+}
+Ok "The other scheduled tasks' accounts still have the right"
 
 # --------------------------------------------------------------------------- 3. folder permissions
 Step "Setting folder permissions (only '$ServiceUser' entries are added)"

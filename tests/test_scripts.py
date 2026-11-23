@@ -96,5 +96,10 @@ def test_ports_and_names():
 
 def test_batch_logon_right_is_appended_and_checked():
     common = (SCRIPTS[0].parent / "common.ps1").read_text(encoding="utf-8")
-    assert '.TrimEnd() + ",*$Sid"' in common, "append to the existing line"
+    assert "$entries + $ours" in common, "append to the current entries"
+    code = "\n".join(code_lines(SCRIPTS[0].parent / "common.ps1"))
+    rights = set(re.findall(r"\bSe[A-Z]\w+(?:Right|Privilege)\b", code))
+    assert rights == {"SeBatchLogonRight"}, "the secedit template touches no other right"
     assert "these lost 'Log on as a batch job'" in common, "verify nobody else lost it"
+    install = (SCRIPTS[0].parent / "install.ps1").read_text(encoding="utf-8")
+    assert install.count("Get-TaskAccountsWithoutBatchRight $TaskName") == 2, "before and after"
