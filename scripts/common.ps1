@@ -131,9 +131,11 @@ function Assert-SistersStillUp($Before) {
 }
 
 # ---------------------------------------------------------------- "Log on as a batch job"
+# secedit writes each holder either as "*<SID>" or as an account NAME (for example a local
+# account as "budgetsvc"), so entries are always compared by SID, never as text.
 
 function Get-BatchLogonEntries {
-    # The accounts/SIDs that currently hold SeBatchLogonRight, as written by secedit.
+    # The holders of SeBatchLogonRight exactly as secedit writes them.
     $inf = Join-Path $env:TEMP ("stretch-rights-{0}.inf" -f [guid]::NewGuid())
     try {
         secedit /export /cfg $inf /areas USER_RIGHTS | Out-Null
@@ -146,16 +148,28 @@ function Get-BatchLogonEntries {
     }
 }
 
+function ConvertTo-SidKey([string]$Entry) {
+    # "*S-1-5-..." -> "S-1-5-..."; a name -> its SID; an unknown name stays as "name:<text>".
+    if ($Entry.StartsWith('*')) { return $Entry.Substring(1) }
+    try { return (New-Object Security.Principal.NTAccount($Entry)).Translate([Security.Principal.SecurityIdentifier]).Value }
+    catch { return "name:$Entry" }
+}
+
+function Get-BatchLogonSids {
+    return @(Get-BatchLogonEntries | ForEach-Object { ConvertTo-SidKey $_ })
+}
+
 function Edit-BatchLogonRight([string]$Sid, [bool]$Grant) {
-    # Adds or removes ONLY "*<Sid>". The template given to secedit holds just the
-    # SeBatchLogonRight line (every current entry, plus or minus this app's), so no other
-    # user right is touched. Returns secedit's exit code (0 when nothing needed changing).
-    # The callers decide success by reading the right back, not by this code: secedit can
-    # report "completed with warnings" after applying the change.
+    # Adds or removes ONLY this app's SID. The template given to secedit holds just the
+    # SeBatchLogonRight line (every current entry, written as it was, plus or minus this
+    # app's), so no other user right is touched. Returns secedit's exit code (0 when nothing
+    # needed changing). Callers decide success by reading the right back, not by this code:
+    # secedit can report "completed with warnings" after applying the change.
     $entries = @(Get-BatchLogonEntries)
     $ours = "*$Sid"
-    if ($Grant -eq ($entries -contains $ours)) { return 0 }
-    $new = if ($Grant) { $entries + $ours } else { @($entries | Where-Object { $_ -ne $ours }) }
+    $has = @($entries | Where-Object { (ConvertTo-SidKey $_) -eq $Sid }).Count -gt 0
+    if ($Grant -eq $has) { return 0 }
+    $new = if ($Grant) { $entries + $ours } else { @($entries | Where-Object { (ConvertTo-SidKey $_) -ne $Sid }) }
     $inf = Join-Path $env:TEMP ("stretch-rights-{0}.inf" -f [guid]::NewGuid())
     $sdb = Join-Path $env:TEMP ("stretch-rights-{0}.sdb" -f [guid]::NewGuid())
     try {
@@ -175,15 +189,15 @@ function Edit-BatchLogonRight([string]$Sid, [bool]$Grant) {
 }
 
 function Grant-BatchLogonRight([string]$Sid) {
-    $before = @(Get-BatchLogonEntries)
+    $before = Get-BatchLogonSids
     $code = Edit-BatchLogonRight $Sid $true
-    $after = @(Get-BatchLogonEntries)
+    $after = Get-BatchLogonSids
     $lost = @($before | Where-Object { $after -notcontains $_ })
     if ($lost) {
         Write-Host "    PROBLEM: these lost 'Log on as a batch job': $($lost -join ', ')" -ForegroundColor Red
         return $false
     }
-    if ($after -notcontains "*$Sid") {
+    if ($after -notcontains $Sid) {
         Write-Host "    PROBLEM: the change did not stick (secedit exit code $code)." -ForegroundColor Red
         Write-Host "    Details: $env:windir\security\logs\scesrv.log" -ForegroundColor Red
         return $false
@@ -193,15 +207,15 @@ function Grant-BatchLogonRight([string]$Sid) {
 }
 
 function Revoke-BatchLogonRight([string]$Sid) {
-    $before = @(Get-BatchLogonEntries)
+    $before = Get-BatchLogonSids
     $code = Edit-BatchLogonRight $Sid $false
-    $after = @(Get-BatchLogonEntries)
-    $lost = @($before | Where-Object { $_ -ne "*$Sid" -and $after -notcontains $_ })
+    $after = Get-BatchLogonSids
+    $lost = @($before | Where-Object { $_ -ne $Sid -and $after -notcontains $_ })
     if ($lost) {
         Write-Host "    PROBLEM: these lost 'Log on as a batch job': $($lost -join ', ')" -ForegroundColor Red
         return $false
     }
-    if ($after -contains "*$Sid") {
+    if ($after -contains $Sid) {
         Write-Host "    PROBLEM: could not remove the right (secedit exit code $code)." -ForegroundColor Red
         return $false
     }
@@ -219,18 +233,16 @@ function Get-TaskAccountsWithoutBatchRight([string]$ExceptTask) {
     # Those tasks only start if their account can "Log on as a batch job". Lists the ones
     # that can't (directly listed, or an administrator via the Administrators group, counts
     # as able). Read-only.
-    $entries = @(Get-BatchLogonEntries)
+    $sids = Get-BatchLogonSids
     $admins = @()
-    if ($entries -contains '*S-1-5-32-544') {
+    if ($sids -contains 'S-1-5-32-544') {
         try { $admins = @(Get-LocalGroupMember -SID 'S-1-5-32-544' | ForEach-Object { [string]$_.SID }) } catch { }
     }
     $missing = @()
     foreach ($t in (Get-PasswordTasks $ExceptTask)) {
         $user = [string]$t.Principal.UserId
-        try {
-            $sid = (New-Object Security.Principal.NTAccount($user)).Translate([Security.Principal.SecurityIdentifier]).Value
-        } catch { continue }
-        if ($entries -contains "*$sid" -or $admins -contains $sid) { continue }
+        $sid = ConvertTo-SidKey $user
+        if ($sids -contains $sid -or $admins -contains $sid) { continue }
         $missing += "'$($t.TaskName)' (runs as $user)"
     }
     return $missing

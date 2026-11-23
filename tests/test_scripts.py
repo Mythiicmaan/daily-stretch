@@ -6,7 +6,10 @@ These checks catch the dangerous mistakes instead.
 
 from __future__ import annotations
 
+import os
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -103,3 +106,16 @@ def test_batch_logon_right_is_appended_and_checked():
     assert "these lost 'Log on as a batch job'" in common, "verify nobody else lost it"
     install = (SCRIPTS[0].parent / "install.ps1").read_text(encoding="utf-8")
     assert install.count("Get-TaskAccountsWithoutBatchRight $TaskName") == 2, "before and after"
+
+
+@pytest.mark.skipif(os.name != "nt" or not shutil.which("powershell"), reason="Windows only")
+def test_batch_right_logic_with_fake_secedit():
+    """Runs the real helpers in Windows PowerShell with secedit and Task Scheduler faked."""
+    script = Path(__file__).parent / "ps" / "batch_right.ps1"
+    r = subprocess.run(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert r.returncode == 0 and "FAIL" not in r.stdout, r.stdout + r.stderr
