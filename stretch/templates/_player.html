@@ -28,10 +28,10 @@
 
     <ol class="how">{% for s in view.steps %}<li>{{ s }}</li>{% endfor %}</ol>
     <p class="feel"><strong>Feel it:</strong> {{ view.cues|join(' ') }}</p>
-    <details class="mistakes">
-      <summary>Common mistakes</summary>
+    <section class="mistakes">
+      <h3>Common mistakes</h3>
       <ul>{% for m in view.mistakes %}<li>{{ m }}</li>{% endfor %}</ul>
-    </details>
+    </section>
     {% if view.note %}<p class="note">{{ view.note }}</p>{% endif %}
     {{ sources(view.sources) }}
 

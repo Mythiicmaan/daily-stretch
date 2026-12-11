@@ -17,10 +17,10 @@
 <h2>How to</h2>
 <ol class="how">{% for s in steps %}<li>{{ s }}</li>{% endfor %}</ol>
 <p class="feel"><strong>Feel it:</strong> {{ cues|join(' ') }}</p>
-<details class="mistakes" open>
-  <summary>Common mistakes</summary>
+<section class="mistakes">
+  <h3>Common mistakes</h3>
   <ul>{% for m in mistakes %}<li>{{ m }}</li>{% endfor %}</ul>
-</details>
+</section>
 {% if note %}<p class="note">{{ note }}</p>{% endif %}
 {{ source_list(sources) }}
 

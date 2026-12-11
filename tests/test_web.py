@@ -257,3 +257,13 @@ def test_pwa_endpoints(client):
     png = client.get("/icons/icon-192.png")
     assert png.content.startswith(b"\x89PNG") and png.headers["content-type"] == "image/png"
     assert client.get("/icons/icon-77.png").status_code == 404
+
+
+def test_common_mistakes_always_shown(client):
+    """No tap needed: the mistakes list is plain text on the exercise page and in the player."""
+    page = client.get("/exercise/calf-wall-straight").text
+    played = client.get("/play/single:calf-wall-straight", follow_redirects=True).text
+    for html in (page, played):
+        assert "<h3>Common mistakes</h3>" in html
+        assert "Letting the back heel lift off the floor." in html
+        assert '<details class="mistakes"' not in html
