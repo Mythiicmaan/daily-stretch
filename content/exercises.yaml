@@ -860,18 +860,20 @@ exercises:
     kind: squat-practice
     muscle_groups: [adductors, glutes]
     equipment: [none]
-    dose: 10 slow reps
-    est_seconds: 40
-    sides: one
+    dose: 10 slow reps each side
+    est_seconds: 45
+    sides: each
     steps:
-      - Start on hands and knees, then slide your knees wide, as far as is comfortable, ankles in line with knees.
-      - Keep your back long and slowly rock your hips back toward your heels.
-      - Pause where you feel your inner thighs, then rock forward again.
+      - Start on hands and knees, hands under your shoulders and knees under your hips. Pad the knee if the floor is hard.
+      - Straighten one leg out to the side, in line with your hips, foot flat and toes pointing forward.
+      - Keep your back long and slowly rock your hips back toward the heel of the bent leg.
+      - Pause where you feel the inside of the straight leg, then rock forward until your hip is over the bent knee again.
     cues:
-      - The inner thighs and groin.
+      - A stretch along the inner thigh of the straight leg, from the groin toward the knee.
     mistakes:
-      - Rounding your back to get further.
-      - Rocking quickly.
+      - Bending the straight knee as you rock back.
+      - Letting the straight leg's foot roll onto its edge or lift.
+      - Rounding or arching your lower back to get further; stop where your pelvis starts to tuck under.
     image: [exercises/adductor-rock-back-1.svg, exercises/adductor-rock-back-2.svg]
     image_credit: Original SVG illustration (CC0 1.0)
     sources: []

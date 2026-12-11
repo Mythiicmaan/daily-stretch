@@ -961,26 +961,34 @@ def ankle_rocks():
 
 @drawing("adductor-rock-back")
 def adductor_rock_back():
+    # Top view, head to the right. Image-top leg ("l") is straight out to the side with the
+    # foot planted, toes forward; image-bottom leg ("r") kneels with the knee under the hip
+    # and the shin back along the floor. Rocking back moves the hips toward the kneeling
+    # heel while both the knee and the straight leg's foot stay put.
+    foot = (3, 66)
+    knee_r = (-2, -13)
+
     def pose(hip_x):
-        knee_l, knee_r = (0, 9 + 30), (0, -9 - 30)
         hip_l, hip_r = (hip_x, 9), (hip_x, -9)
-        th_l = math.degrees(math.atan2(knee_l[1] - hip_l[1], knee_l[0] - hip_l[0]))
-        th_r = math.degrees(math.atan2(knee_r[1] - hip_r[1], knee_r[0] - hip_r[0]))
-        tl = math.dist(hip_l, knee_l)
+        a_l = math.degrees(math.atan2(foot[1] - hip_l[1], foot[0] - hip_l[0]))
+        d_l = math.dist(hip_l, foot)
+        a_r = math.degrees(math.atan2(knee_r[1] - hip_r[1], knee_r[0] - hip_r[0]))
+        d_r = max(math.dist(hip_r, knee_r), 2)
         arm = (58 - (hip_x + TRUNK)) / 2
         return Pose(
             view="front",
             hip=(hip_x, 0),
             trunk=0,
-            leg_l=(th_l, 180, 180),
-            leg_r=(th_r, 180, 180),
+            leg_l=(a_l, a_l, 0),
+            leg_r=(a_r, 180, 180),
             arm_l=(0, 0, 0),
             arm_r=(0, 0, 0),
             lengths={
-                "thigh_l": tl,
-                "thigh_r": tl,
-                "shin": 40,
-                "foot_l": 8,
+                "thigh_l": d_l / 2,
+                "shin_l": d_l / 2,
+                "thigh_r": d_r,
+                "shin_r": 40,
+                "foot_l": 9,
                 "foot_r": 8,
                 "upper_arm": max(arm, 2),
                 "forearm": max(arm, 2),
@@ -988,12 +996,12 @@ def adductor_rock_back():
             },
         )
 
-    f1, f2 = pose(0), pose(-22)
-    hl = [HL("thigh_l", "mid", 0.1, 0.9), HL("thigh_r", "mid", 0.1, 0.9)]
+    f1, f2 = pose(0), pose(-24)
+    hl = [HL("thigh_l", "mid", 0.05, 0.95)]
     return Drawing(
-        static=[mat(-70, 110, -70, 70)],
+        static=[mat(-70, 110, -40, 84)],
         floorless=True,
-        extent=[(-70, -70), (110, 70)],
+        extent=[(-70, -40), (110, 84)],
         frames=[Frame(f1, hl, [Arrow(("hip", -12, 0), ("hip", -36, 0))]), Frame(f2, hl)],
     )
 

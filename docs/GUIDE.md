@@ -22,13 +22,13 @@ list at the end. Statements that are sensible practice but not directly tested a
 | **A1 Lower body** | Every day | ~6 min | Calves, thighs, hamstrings, inner thigh, feet |
 | **A2 Hips & back** | Every day | ~6 min | Hip flexors, glutes, deep hip rotators, outer hip, trunk |
 | **A3 Upper body & neck** | Every day | ~6 min | Chest, shoulders, upper back, arms, wrists, neck |
-| **B Deep-squat practice** | Every day | ~4 min | Ankle and hip prep, then accumulated deep-squat time on a progression ladder |
+| **B Deep-squat practice** | Every day | ~5 min | Ankle and hip prep, then accumulated deep-squat time on a progression ladder |
 | **C Strength** | 3 days a week (default Mon/Wed/Fri) | ~11 min | Squat, hip hinge, two band pulls, two core moves, optional push-up |
 | **D Desk snacks** | Any time, optional | 1–3 min | Standing or chair moves for sitting breaks |
 
 - Section A is the core habit. Together, A1–A3 stretch **every major muscle group** once a day.
   The app's streak counts a day when all three are done, in one go or spread through the day.
-- At the default holds, a typical day takes about 22 minutes, or about 33 on strength days,
+- At the default holds, a typical day takes about 23 minutes, or about 34 on strength days,
   including time to switch sides and get into position. Every hold time is a suggestion: the
   timer is optional and you move on when you're ready.
 
@@ -232,7 +232,9 @@ toes), hip flexion, and knee flexion.
   raised heel is a fine permanent choice. *General recommendation.*
 
 **How this app applies it.** Section B is daily. First ankle rocks (dynamic dorsiflexion at the
-knee-to-wall position) and adductor rock-backs (hips). Then a squat hold at your current rung:
+knee-to-wall position), then adductor rock-backs for the hips (on hands and knees with one leg
+straight out to the side, rocking back, one side at a time). Then a squat hold at your current
+rung:
 
 | Rung | Squat hold |
 |---|---|
