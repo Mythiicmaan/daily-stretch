@@ -1,8 +1,8 @@
-"""Month view: full (all of A), partial (some sections), strength days marked."""
+"""Month view: full (all of A), rest, partial (some sections), strength days marked."""
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 
 from stretch.prefs import load_prefs
 from stretch.streaks import month_grid
@@ -29,7 +29,7 @@ def test_month_statuses(db, clock, content, alex):
     mon, tue, wed, thu = (date(2026, 11, d) for d in (16, 17, 18, 19))
     assert cell(grid, mon).status == "full"
     assert cell(grid, mon).strength_day and cell(grid, mon).strength_done
-    assert cell(grid, tue).status == "partial"
+    assert cell(grid, tue).status == "rest"  # A missed, but it's this week's rest day
     assert not cell(grid, tue).strength_day
     assert cell(grid, wed).status == "none" and cell(grid, wed).is_today
     assert cell(grid, thu).status == "future"
@@ -52,3 +52,20 @@ def test_calendar_is_per_profile(db, clock, content, alex, sam):
     finish_a(db, clock, content, alex)
     assert cell(grid_for(db, content, alex, clock), clock.today()).status == "full"
     assert cell(grid_for(db, content, sam, clock), clock.today()).status == "none"
+
+
+def test_partial_day_without_a_streak_is_partial(db, clock, content, alex):
+    on_day(clock, -1)
+    finish_section(db, clock, content, alex, "B")
+    on_day(clock, 1)
+    yesterday = clock.today() - timedelta(days=1)
+    assert cell(grid_for(db, content, alex, clock), yesterday).status == "partial"
+
+
+def test_second_missed_day_is_not_rest(db, clock, content, alex):
+    on_day(clock, -2)  # Mon 16
+    finish_a(db, clock, content, alex)
+    on_day(clock, 3)  # Thu 19: Tue and Wed missed
+    grid = grid_for(db, content, alex, clock)
+    assert cell(grid, date(2026, 11, 17)).status == "rest"
+    assert cell(grid, date(2026, 11, 18)).status == "none"

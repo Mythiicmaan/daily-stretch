@@ -11,6 +11,7 @@ from stretch.app import create_app
 from stretch.models import ExerciseFeedback, SessionLog
 
 from .conftest import ALEX_PIN
+from .helpers import on_day
 
 HX = {"HX-Request": "true"}
 
@@ -267,3 +268,18 @@ def test_common_mistakes_always_shown(client):
         assert "<h3>Common mistakes</h3>" in html
         assert "Letting the back heel lift off the floor." in html
         assert '<details class="mistakes"' not in html
+
+
+def test_rest_day_shown_on_home_and_calendar(client, clock):
+    for sid in ("A1", "A2", "A3"):
+        finish(client, sid)
+    html = client.get("/").text
+    assert "Rest day free this week" in html
+    assert "The first day you miss each week" in html
+    on_day(clock, 2)  # skip a day: it becomes this week's rest day
+    html = client.get("/").text
+    assert re.search(r'stat-num">1<', html)  # the streak carries on
+    assert "Rest day used this week" in html
+    assert 'class="dot rest"' in html
+    cal = client.get("/calendar").text
+    assert "rest day, streak kept" in cal and "Rest day (streak kept): 1" in cal

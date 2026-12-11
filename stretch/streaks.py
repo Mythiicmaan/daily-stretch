@@ -1,8 +1,9 @@
 """Streak and calendar.
 
 A day counts toward someone's streak when every streak section (A1, A2, A3) was completed
-that day, in one go or spread across the day. The current streak is still "alive" if today
-isn't finished yet but yesterday was. Each profile's streak is private; the only shared
+that day, in one go or spread across the day. One missed day a week (Monday to Sunday) is a
+rest day: the streak carries on through it without counting it. The current streak is still
+"alive" while today isn't finished yet. Each profile's streak is private; the only shared
 signal is whether *everyone* finished today.
 """
 
@@ -47,23 +48,45 @@ class Streak:
     current: int
     best: int
     today_counts: bool
+    rest_days: frozenset[date] = frozenset()
+    rest_left: bool = True  # this week's rest day is still unused
+
+
+def week_start(d: date) -> date:
+    return d - timedelta(days=d.weekday())
 
 
 def compute_streak(days: list[date], today: date) -> Streak:
+    """Walk forward through history, one day at a time.
+
+    A full day adds one to the run. While a run is alive, the first day missed in each
+    Monday-to-Sunday week is a rest day: it keeps the run going but doesn't add to it. Any
+    other missed day ends the run. Today is never a missed day; it isn't over yet."""
     counted = set(days)
     today_counts = today in counted
-    cursor = today if today_counts else today - timedelta(days=1)
-    current = 0
-    while cursor in counted:
-        current += 1
-        cursor -= timedelta(days=1)
-    best = run = 0
-    prev: date | None = None
-    for d in sorted(counted):
-        run = run + 1 if prev is not None and d - prev == timedelta(days=1) else 1
-        best = max(best, run)
-        prev = d
-    return Streak(current=current, best=max(best, current), today_counts=today_counts)
+    rest: set[date] = set()
+    run = best = 0
+    rest_week: date | None = None  # the week whose rest day is already used
+    if counted:
+        d = min(counted)
+        while d < today:
+            if d in counted:
+                run += 1
+            elif run and rest_week != week_start(d):
+                rest.add(d)
+                rest_week = week_start(d)
+            else:
+                run = 0
+            best = max(best, run)
+            d += timedelta(days=1)
+    current = run + 1 if today_counts else run
+    return Streak(
+        current=current,
+        best=max(best, current),
+        today_counts=today_counts,
+        rest_days=frozenset(rest),
+        rest_left=rest_week != week_start(today),
+    )
 
 
 def get_streak(db: Session, content: Content, profile_id: int, today: date) -> Streak:
@@ -86,7 +109,7 @@ def everyone_done(db: Session, content: Content, day: date) -> tuple[int, bool]:
 class CalendarDay:
     day: date
     in_month: bool
-    status: str  # full | partial | none | future
+    status: str  # full | rest | partial | none | future
     strength_day: bool
     strength_done: bool
     is_today: bool
@@ -105,6 +128,7 @@ def month_grid(
     cal = _cal.Calendar(firstweekday=0)
     weeks = cal.monthdatescalendar(year, month)
     by_day = completed_sections_by_day(db, profile_id, weeks[0][0], weeks[-1][-1])
+    rest = get_streak(db, content, profile_id, today).rest_days
     need = set(content.streak_sections)
     routine = set(content.sections) - {s.id for s in content.sections.values() if s.group == "D"}
     strength_ids = {s.id for s in content.sections.values() if s.schedule == "strength_days"}
@@ -117,6 +141,8 @@ def month_grid(
                 status = "future"
             elif need <= secs:
                 status = "full"
+            elif d in rest:
+                status = "rest"
             elif secs & routine:
                 status = "partial"
             else:

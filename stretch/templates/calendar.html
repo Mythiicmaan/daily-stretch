@@ -19,7 +19,7 @@
       <td class="day {{ c.status }}{{ ' out' if not c.in_month }}{{ ' today' if c.is_today }}">
         <span class="num">{{ c.day.day }}</span>
         {% if c.strength_day %}<span class="sday{{ ' done' if c.strength_done }}" title="Strength day{{ ' (done)' if c.strength_done }}">S</span>{% endif %}
-        <span class="sr">{{ {'full': 'all of A done', 'partial': 'some sections done', 'none': 'nothing logged', 'future': ''}[c.status] }}</span>
+        <span class="sr">{{ {'full': 'all of A done', 'rest': 'rest day, streak kept', 'partial': 'some sections done', 'none': 'nothing logged', 'future': ''}[c.status] }}</span>
       </td>
     {% endfor %}
     </tr>
@@ -28,6 +28,7 @@
 </table>
 <ul class="legend">
   <li><span class="sw full"></span> Full day (all of A): {{ full_days }}</li>
+  <li><span class="sw rest"></span> Rest day (streak kept): {{ rest_days }}</li>
   <li><span class="sw partial"></span> Partial day: {{ partial_days }}</li>
   <li><span class="sday">S</span> Strength day <span class="sday done">S</span> done</li>
 </ul>

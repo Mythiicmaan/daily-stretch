@@ -52,6 +52,7 @@
     <span class="tile-label">Streak</span>
     <span class="stat-num">{{ streak.current }}</span>
     <span class="stat-sub">best {{ streak.best }}</span>
+    {% if streak.current %}<span class="stat-sub rest-left">{{ 'Rest day free this week' if streak.rest_left else 'Rest day used this week' }}</span>{% endif %}
   </div>
   <a class="tile week" href="/calendar">
     <span class="tile-label">This week</span>
@@ -123,5 +124,5 @@
     <span class="stat-sub">Days, levels, PIN</span>
   </a>
 </div>
-<p class="hint">Your streak counts a day when A1, A2 and A3 are all done, in one go or spread through the day.</p>
+<p class="hint">Your streak counts a day when A1, A2 and A3 are all done, in one go or spread through the day. The first day you miss each week (Monday to Sunday) is a rest day: your streak carries on, it just doesn't count that day.</p>
 {% endblock %}

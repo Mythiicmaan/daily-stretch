@@ -28,6 +28,8 @@ list at the end. Statements that are sensible practice but not directly tested a
 
 - Section A is the core habit. Together, A1–A3 stretch **every major muscle group** once a day.
   The app's streak counts a day when all three are done, in one go or spread through the day.
+  The first day you miss each week (Monday to Sunday) is a rest day: the streak carries on
+  through it without counting it. A second missed day in the same week ends the streak.
 - At the default holds, a typical day takes about 23 minutes, or about 34 on strength days,
   including time to switch sides and get into position. Every hold time is a suggestion: the
   timer is optional and you move on when you're ready.

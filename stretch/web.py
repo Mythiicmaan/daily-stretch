@@ -146,7 +146,9 @@ def next_section_id(content, prefs, statuses, day) -> str | None:
     return None
 
 
-def week_strip(db: Session, content: Content, pid: int, today: date) -> list[dict]:
+def week_strip(
+    db: Session, content: Content, pid: int, today: date, rest: frozenset[date] = frozenset()
+) -> list[dict]:
     """Monday-to-Sunday dots for the current week."""
     start = today - timedelta(days=today.weekday())
     by_day = completed_sections_by_day(db, pid, start, start + timedelta(days=6))
@@ -155,7 +157,14 @@ def week_strip(db: Session, content: Content, pid: int, today: date) -> list[dic
     for i in range(7):
         d = start + timedelta(days=i)
         secs = by_day.get(d, set())
-        state = "future" if d > today else "full" if need <= secs else "partial" if secs else "none"
+        if d > today:
+            state = "future"
+        elif need <= secs:
+            state = "full"
+        elif d in rest:
+            state = "rest"
+        else:
+            state = "partial" if secs else "none"
         out.append({"label": DAY_NAMES[WEEKDAYS[i]][0], "state": state, "today": d == today})
     return out
 
@@ -288,14 +297,15 @@ def home(request: Request, db: Session = Depends(get_db)):
     ]
     people, all_done = everyone_done(db, content, day)
     snack = content.sections.get("D")
+    streak = get_streak(db, content, pid, day)
     return render(
         request,
         "home.html",
         nav="home",
         day=day,
         cards=cards,
-        streak=get_streak(db, content, pid, day),
-        week=week_strip(db, content, pid, day),
+        streak=streak,
+        week=week_strip(db, content, pid, day, streak.rest_days),
         next_id=next_section_id(content, prefs, statuses, day),
         a_done=all(statuses[s].state == "done" for s in content.streak_sections),
         together=all_done and people >= 2,
@@ -543,6 +553,7 @@ def calendar_page(request: Request, month: str = "", db: Session = Depends(get_d
         next=f"{next_y}-{next_m:02d}" if date(next_y, next_m, 1) <= today_ else None,
         streak=get_streak(db, st.content, pid, today_),
         full_days=sum(1 for c in days_in if c.status == "full"),
+        rest_days=sum(1 for c in days_in if c.status == "rest"),
         partial_days=sum(1 for c in days_in if c.status == "partial"),
     )
 
