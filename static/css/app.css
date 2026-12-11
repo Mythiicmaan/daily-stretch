@@ -249,8 +249,11 @@ progress::-moz-progress-bar { background: var(--lime); border-radius: 99px; }
 .how li { margin: 0.35rem 0; }
 .how li::marker { font-weight: 900; color: var(--link); }
 .feel { margin: 0.6rem 0; }
-.mistakes { margin: 0.6rem 0; }
-.mistakes h3 { margin: 0.9rem 0 0.2rem; font-size: 1rem; font-weight: 800; }
+.mistakes {
+  margin: 0.9rem 0; padding: 10px 14px; border-radius: 14px;
+  background: var(--tile-2); border: 1px solid var(--line);
+}
+.mistakes h3 { margin: 0.1rem 0 0.2rem; font-size: 1rem; font-weight: 800; }
 .mistakes ul { padding-left: 1.3rem; margin: 0.2rem 0; }
 .mistakes li { margin: 0.3rem 0; }
 .note { background: var(--tile); border-left: 4px solid var(--lime); padding: 8px 12px; border-radius: 8px; font-size: 0.92rem; }
