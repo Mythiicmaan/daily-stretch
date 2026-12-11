@@ -8,6 +8,8 @@ def test_health(cfg):
     r = client.get("/health")
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
+    commit = r.json()["commit"]  # which code is running, so a commit can be checked as live
+    assert commit is None or (len(commit) == 10 and int(commit, 16) >= 0)
 
 
 def test_first_run_creates_config_with_secret(cfg):

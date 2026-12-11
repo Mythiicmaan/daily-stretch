@@ -1,7 +1,9 @@
 """Run the app, or one of its maintenance commands.
 
-python -m stretch                  run the app (loopback only, port 8767), with reminders
-                                   and the nightly backup
+python -m stretch                  run the app under the watcher, which restarts it when a
+                                   new commit lands on main (what the scheduled task runs)
+python -m stretch serve            run the app once (loopback only, port 8767), with
+                                   reminders and the nightly backup
 python -m stretch backup           make a backup now
 python -m stretch check-backup [FILE]
                                    test restore: open a copy of the newest backup (or FILE)
@@ -16,6 +18,7 @@ import copy
 import ipaddress
 import logging
 import sys
+import threading
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
@@ -52,14 +55,14 @@ def server_log_config(logs_dir: Path) -> dict:
     return conf
 
 
-def serve(cfg) -> int:
+def serve(cfg, *, watched: bool = False) -> int:
     import uvicorn
 
     if not ipaddress.ip_address(cfg.host).is_loopback:
         print(f"Refusing to bind to {cfg.host}: this app listens on loopback only.")
         return 1
-    try:
-        uvicorn.run(
+    server = uvicorn.Server(
+        uvicorn.Config(
             "stretch.app:create_server_app",
             factory=True,
             host=cfg.host,
@@ -68,20 +71,35 @@ def serve(cfg) -> int:
             forwarded_allow_ips="127.0.0.1",
             log_level="info",
             log_config=server_log_config(cfg.paths.logs),
+            timeout_graceful_shutdown=10,
         )
+    )
+    if watched:
+        threading.Thread(target=exit_when_stdin_closes, args=(server,), daemon=True).start()
+    try:
+        server.run()
     except Exception:
         logging.getLogger("stretch").exception("the server stopped with an error")
         raise
-    return 0
+    return 0 if server.started else 3  # 3: uvicorn's "could not start" code
+
+
+def exit_when_stdin_closes(server) -> None:
+    """Under the watcher, stdin is a pipe that it closes to ask for a clean stop."""
+    try:
+        while sys.stdin.buffer.read(1024):
+            pass
+    except (OSError, ValueError, AttributeError):
+        pass
+    server.should_exit = True
 
 
 def main(argv: list[str] | None = None) -> int:
-    from . import backup
-    from .clock import Clock
-
     parser = argparse.ArgumentParser(prog="python -m stretch")
     sub = parser.add_subparsers(dest="cmd")
-    sub.add_parser("serve", help="run the app (the default)")
+    sub.add_parser("watch", help="run the app and restart it on new commits (the default)")
+    srv = sub.add_parser("serve", help="run the app once, without the watcher")
+    srv.add_argument("--watched", action="store_true", help=argparse.SUPPRESS)
     sub.add_parser("backup", help="make a backup now")
     chk = sub.add_parser("check-backup", help="test restore of the newest backup (or FILE)")
     chk.add_argument("file", nargs="?", type=Path)
@@ -91,11 +109,19 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     cfg = load_config()
+    if args.cmd in (None, "watch"):
+        from . import watch
+
+        return watch.run(cfg.paths.logs)  # its own log: the server writes stretch.log
+
+    from . import backup  # here, so the watcher loads as little of the app as it can
+    from .clock import Clock
+
     setup_logging(cfg.paths.logs)
     clock = Clock(cfg.timezone)
     try:
-        if args.cmd in (None, "serve"):
-            return serve(cfg)
+        if args.cmd == "serve":
+            return serve(cfg, watched=args.watched)
         if args.cmd == "backup":
             ok, detail = backup.run_backup(cfg, clock)
             print(f"Backup written: {detail}" if ok else f"Backup failed: {detail}")

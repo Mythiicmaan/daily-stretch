@@ -1,11 +1,15 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Restart Daily Stretch so it picks up new code (database updates run on start).
+    Restart Daily Stretch, watcher included (database updates run on start).
 
 .DESCRIPTION
     Run from an ADMIN PowerShell window. Only this app's processes are stopped; your data
     is not touched.
+
+    Day to day this isn't needed: the watcher restarts the app by itself a few seconds
+    after a new commit lands on main. Run this once to start the watcher, after changing
+    stretch\watch.py or stretch\gitref.py (the watcher's own code), or if the app is stuck.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File .\scripts\restart.ps1

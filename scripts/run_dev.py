@@ -15,4 +15,4 @@ sys.path.insert(0, str(ROOT))
 from stretch.__main__ import main  # noqa: E402
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:] or ["serve"]))  # no watcher in development

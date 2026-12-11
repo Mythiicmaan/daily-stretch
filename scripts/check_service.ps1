@@ -54,7 +54,7 @@ if ($listener) {
 
 try {
     $h = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/health" -TimeoutSec 5
-    Write-Host "Health:            $($h.status) (version $($h.version))" -ForegroundColor Green
+    Write-Host "Health:            $($h.status) (version $($h.version), commit $($h.commit))" -ForegroundColor Green
     if (-not $h.backup.configured) { Write-Host 'Backups:           not set up ([backup] dir in config.toml)' -ForegroundColor Yellow }
     elseif ($h.backup.ok) { Write-Host "Backups:           OK, last $([datetime]$h.backup.last_ok_at)" -ForegroundColor Green }
     else { Write-Host "Backups:           PROBLEM: $($h.backup.problem)" -ForegroundColor Red }
@@ -78,7 +78,7 @@ foreach ($port in $SisterPorts) {
     else { Write-Host "$($SisterNames[$port]):  not answering on port $port" -ForegroundColor Yellow }
 }
 
-foreach ($name in @('stretch.log', 'server.log')) {
+foreach ($name in @('watch.log', 'stretch.log', 'server.log')) {
     $log = Join-Path $DataDir "logs\$name"
     if (Test-Path $log) {
         Write-Host "`nLast lines of $log"

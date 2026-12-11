@@ -18,6 +18,7 @@ from .clock import Clock
 from .config import STATIC_DIR, TEMPLATES_DIR, Config, load_config
 from .content import Content, get_content
 from .db import make_engine, make_sessionmaker, migrate
+from .gitref import read_head
 from .guard import GuardMiddleware
 from .push import PushSender
 from .web import router
@@ -73,6 +74,7 @@ def create_app(
     st.push = PushSender(cfg.push)
     st.templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
     st.static_version = static_version()
+    st.commit = read_head().commit  # the code this process loaded, for /health
     st.templates.env.globals["static_v"] = st.static_version
 
     app.add_middleware(GuardMiddleware)
@@ -93,6 +95,7 @@ def create_app(
             "status": "ok",
             "app": "daily-stretch",
             "version": __version__,
+            "commit": st.commit[:10] if st.commit else None,
             "backup": backup.summary(cfg, st.clock).as_dict(),
         }
 
