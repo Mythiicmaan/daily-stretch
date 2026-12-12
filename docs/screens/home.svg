@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 375 763" width="375" height="763" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Home screen: next section, streak, this week, and today's sections">
+<title>Home screen: next section, streak, this week, and today's sections</title>
+<rect width="375" height="763" fill="#f7f8f2"/>
+<text x="16.0" y="34.0" font-size="11" font-weight="800" fill="#5c6157" text-anchor="start">FRIDAY JAN 29</text>
+<text x="16.0" y="70.0" font-size="32" font-weight="900" fill="#141414" text-anchor="start">Hi, Alex</text>
+<circle cx="337.0" cy="54.0" r="22" fill="#141414"/>
+<text x="337.0" y="61.0" font-size="18" font-weight="900" fill="#f7f8f2" text-anchor="middle">A</text>
+<rect x="16.0" y="94.0" width="343.0" height="86.0" rx="22" fill="#8bd100"/>
+<text x="34.0" y="120.0" font-size="11" font-weight="800" fill="#141414" text-anchor="start">RESUME</text>
+<text x="34.0" y="156.0" font-size="23" font-weight="900" fill="#141414" text-anchor="start">A2 · Hips &amp; back</text>
+<text x="339.0" y="154.0" font-size="26" font-weight="900" fill="#141414" text-anchor="end">→</text>
+<rect x="16.0" y="192.0" width="166.5" height="124.0" rx="22" fill="#ffffff" stroke="#e1e4d6" stroke-width="1"/>
+<text x="32.0" y="218.0" font-size="11" font-weight="800" fill="#5c6157" text-anchor="start">STREAK</text>
+<text x="32.0" y="272.0" font-size="50" font-weight="900" fill="#3e6b00" text-anchor="start">9</text>
+<text x="32.0" y="292.0" font-size="13" font-weight="600" fill="#5c6157" text-anchor="start">best 22</text>
+<text x="32.0" y="308.0" font-size="11" font-weight="600" fill="#5c6157" text-anchor="start">Rest day free this week</text>
+<rect x="192.5" y="192.0" width="166.5" height="124.0" rx="22" fill="#ffffff" stroke="#e1e4d6" stroke-width="1"/>
+<text x="208.5" y="218.0" font-size="11" font-weight="800" fill="#5c6157" text-anchor="start">THIS WEEK</text>
+<circle cx="218.1" cy="266.0" r="8.107142857142858" fill="#8bd100"/>
+<text x="218.1" y="269.5" font-size="9" font-weight="800" fill="#141414" text-anchor="middle">M</text>
+<circle cx="237.3" cy="266.0" r="8.107142857142858" fill="#8bd100"/>
+<text x="237.3" y="269.5" font-size="9" font-weight="800" fill="#141414" text-anchor="middle">T</text>
+<circle cx="256.5" cy="266.0" r="8.107142857142858" fill="#8bd100"/>
+<text x="256.5" y="269.5" font-size="9" font-weight="800" fill="#141414" text-anchor="middle">W</text>
+<circle cx="275.8" cy="266.0" r="8.107142857142858" fill="#8bd100"/>
+<text x="275.8" y="269.5" font-size="9" font-weight="800" fill="#141414" text-anchor="middle">T</text>
+<circle cx="295.0" cy="266.0" r="8.107142857142858" fill="#ffb020"/>
+<circle cx="295.0" cy="266.0" r="10.607142857142858" fill="none" stroke="#141414" stroke-width="2"/>
+<text x="295.0" y="269.5" font-size="9" font-weight="800" fill="#2b1d00" text-anchor="middle">F</text>
+<circle cx="314.2" cy="266.0" r="8.107142857142858" fill="none" stroke="#e1e4d6" stroke-width="1" stroke-dasharray="2 2"/>
+<text x="314.2" y="269.5" font-size="9" font-weight="800" fill="#141414" text-anchor="middle">S</text>
+<circle cx="333.4" cy="266.0" r="8.107142857142858" fill="none" stroke="#e1e4d6" stroke-width="1" stroke-dasharray="2 2"/>
+<text x="333.4" y="269.5" font-size="9" font-weight="800" fill="#141414" text-anchor="middle">S</text>
+<text x="208.5" y="302.0" font-size="13" font-weight="600" fill="#5c6157" text-anchor="start">Calendar →</text>
+<rect x="16.0" y="328.0" width="166.5" height="108.0" rx="22" fill="#ffffff" stroke="#e1e4d6" stroke-width="1"/>
+<rect x="30.0" y="342.0" width="34.0" height="24.0" rx="8" fill="#8bd100"/>
+<text x="47.0" y="359.0" font-size="13" font-weight="900" fill="#141414" text-anchor="middle">A1</text>
+<circle cx="154.5" cy="354.0" r="12" fill="#8bd100"/>
+<text x="154.5" y="359.0" font-size="14" font-weight="900" fill="#141414" text-anchor="middle">✓</text>
+<text x="30.0" y="386.0" font-size="16" font-weight="800" fill="#141414" text-anchor="start">Lower body</text>
+<text x="30.0" y="425.0" font-size="12" font-weight="600" fill="#5c6157" text-anchor="start">~6 min · again?</text>
+<rect x="192.5" y="328.0" width="166.5" height="108.0" rx="22" fill="#ffffff" stroke="#e1e4d6" stroke-width="1"/>
+<rect x="206.5" y="342.0" width="34.0" height="24.0" rx="8" fill="#eef0e6"/>
+<text x="223.5" y="359.0" font-size="13" font-weight="900" fill="#141414" text-anchor="middle">A2</text>
+<rect x="303.0" y="342.0" width="42.0" height="24.0" rx="12" fill="#ffb020"/>
+<text x="324.0" y="359.0" font-size="12" font-weight="800" fill="#2b1d00" text-anchor="middle">5/11</text>
+<text x="206.5" y="386.0" font-size="16" font-weight="800" fill="#141414" text-anchor="start">Hips &amp; back</text>
+<text x="206.5" y="425.0" font-size="12" font-weight="600" fill="#5c6157" text-anchor="start">~6 min</text>
+<rect x="206.5" y="406.0" width="138.5" height="5.0" rx="2.5" fill="#eef0e6"/>
+<rect x="206.5" y="406.0" width="63.0" height="5.0" rx="2.5" fill="#8bd100"/>
+<rect x="16.0" y="448.0" width="166.5" height="108.0" rx="22" fill="#ffffff" stroke="#e1e4d6" stroke-width="1"/>
+<rect x="30.0" y="462.0" width="34.0" height="24.0" rx="8" fill="#eef0e6"/>
+<text x="47.0" y="479.0" font-size="13" font-weight="900" fill="#141414" text-anchor="middle">A3</text>
+<text x="30.0" y="506.0" font-size="16" font-weight="800" fill="#141414" text-anchor="start">Upper body &amp;</text>
+<text x="30.0" y="525.0" font-size="16" font-weight="800" fill="#141414" text-anchor="start">neck</text>
+<text x="30.0" y="545.0" font-size="12" font-weight="600" fill="#5c6157" text-anchor="start">~6 min</text>
+<rect x="192.5" y="448.0" width="166.5" height="108.0" rx="22" fill="#ffffff" stroke="#e1e4d6" stroke-width="1"/>
+<rect x="206.5" y="462.0" width="34.0" height="24.0" rx="8" fill="#eef0e6"/>
+<text x="223.5" y="479.0" font-size="13" font-weight="900" fill="#141414" text-anchor="middle">B</text>
+<text x="206.5" y="506.0" font-size="16" font-weight="800" fill="#141414" text-anchor="start">Deep-squat</text>
+<text x="206.5" y="525.0" font-size="16" font-weight="800" fill="#141414" text-anchor="start">practice</text>
+<text x="206.5" y="545.0" font-size="12" font-weight="600" fill="#5c6157" text-anchor="start">~5 min</text>
+<rect x="16.0" y="568.0" width="166.5" height="108.0" rx="22" fill="#ffffff" stroke="#e1e4d6" stroke-width="1"/>
+<rect x="30.0" y="582.0" width="34.0" height="24.0" rx="8" fill="#eef0e6"/>
+<text x="47.0" y="599.0" font-size="13" font-weight="900" fill="#141414" text-anchor="middle">C</text>
+<text x="30.0" y="626.0" font-size="16" font-weight="800" fill="#141414" text-anchor="start">Strength</text>
+<text x="30.0" y="665.0" font-size="12" font-weight="600" fill="#5c6157" text-anchor="start">~12 min</text>
+<text x="16.0" y="705.0" font-size="13" font-weight="400" fill="#5c6157" text-anchor="start">Your streak counts a day when A1, A2 and A3 are all</text>
+<text x="16.0" y="723.2" font-size="13" font-weight="400" fill="#5c6157" text-anchor="start">done, in one go or spread through the day. The first</text>
+<text x="16.0" y="741.4" font-size="13" font-weight="400" fill="#5c6157" text-anchor="start">day you miss each week is a rest day.</text>
+</svg>
